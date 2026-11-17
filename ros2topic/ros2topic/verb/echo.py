@@ -37,6 +37,7 @@ from ros2topic.api import get_msg_class
 from ros2topic.api import get_topic_names
 from ros2topic.api import positive_float
 from ros2topic.api import TopicNameCompleter
+from ros2topic.filter_expression import compile_filter, FilterExpressionError
 from ros2topic.verb import VerbExtension
 
 from rosidl_runtime_py import message_to_csv
@@ -108,8 +109,9 @@ class EchoVerb(VerbExtension):
             '--raw', action='store_true', help='Echo the raw binary representation')
         parser.add_argument(
             '--filter', dest='filter_expr', help='Python expression to filter messages that '
-                                                 'are printed. Expression can use Python builtins '
-                                                 'as well as m (the message).')
+                                                 'are printed, in which the message is available '
+                                                 'as "m" (only a restricted subset of Python is '
+                                                 'supported)')
         parser.add_argument(
             '--once', action='store_true', help='Print the first message received and then exit.')
         parser.add_argument(
@@ -167,7 +169,10 @@ class EchoVerb(VerbExtension):
 
         self.filter_fn = None
         if args.filter_expr:
-            self.filter_fn = _expr_eval(args.filter_expr)
+            try:
+                self.filter_fn = compile_filter(args.filter_expr)
+            except FilterExpressionError as e:
+                return str(e)
 
         self.future = None
         if args.timeout or args.once:
@@ -328,12 +333,6 @@ def _value_to_csv(value):
     if isinstance(value, (list, tuple)):
         return ','.join(str(v) for v in value)
     return str(value)
-
-
-def _expr_eval(expr):
-    def eval_fn(m):
-        return eval(expr)
-    return eval_fn
 
 
 def _message_lost_event_callback(message_lost_status):
