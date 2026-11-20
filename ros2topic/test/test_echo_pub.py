@@ -157,7 +157,8 @@ class TestROS2TopicEchoPub(unittest.TestCase):
                         comp, reason = qos_check_compatible(
                             rostopic_qos_profile, subscription_qos_profile)
                         if comp == QoSCompatibility.OK:
-                            raise unittest.SkipTest()
+                            # Not skipTest(): a skipped subTest makes retry_on_failure retry.
+                            continue
 
                 future = rclpy.task.Future()
 
@@ -399,9 +400,10 @@ class TestROS2TopicEchoPub(unittest.TestCase):
                         # Skip this test if the QoS between the publisher and subscription
                         # are compatible according to the underlying middleware.
                         comp, reason = qos_check_compatible(
-                            rostopic_qos_profile, publisher_qos_profile)
+                            publisher_qos_profile, rostopic_qos_profile)
                         if comp == QoSCompatibility.OK or comp == QoSCompatibility.WARNING:
-                            raise unittest.SkipTest()
+                            # Not skipTest(): a skipped subTest makes retry_on_failure retry.
+                            continue
                 if not message_lost:
                     echo_extra_options.append('--no-lost-messages')
                 publisher = self.node.create_publisher(String, topic, publisher_qos_profile)
