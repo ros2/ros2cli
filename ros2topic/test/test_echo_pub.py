@@ -284,7 +284,8 @@ class TestROS2TopicEchoPub(unittest.TestCase):
     def test_pub_maxwait_yields(self, launch_service, proc_info, proc_output):
         topic = '/clitest/topic/pub/max_wait_timeout'
         command_action = ExecuteProcess(
-            cmd=(['ros2', 'topic', 'pub', '-t', '10', '--max-wait-time-secs', '20', topic,
+            cmd=(['ros2', 'topic', 'pub', '-t', '10', '-r', '10', '--max-wait-time-secs', '20',
+                  topic,
                   'std_msgs/String', 'data: hello']),
             additional_env={
                 'PYTHONUNBUFFERED': '1'
@@ -312,7 +313,8 @@ class TestROS2TopicEchoPub(unittest.TestCase):
     @launch_testing.markers.retry_on_failure(times=5)
     def test_pub_times(self, launch_service, proc_info, proc_output):
         command_action = ExecuteProcess(
-            cmd=(['ros2', 'topic', 'pub', '-t', '5', '-w', '0', '/clitest/topic/pub_times',
+            cmd=(['ros2', 'topic', 'pub', '-t', '5', '-r', '10', '-w', '0',
+                  '/clitest/topic/pub_times',
                   'std_msgs/String', 'data: hello']),
             additional_env={
                 'PYTHONUNBUFFERED': '1'
@@ -349,7 +351,7 @@ class TestROS2TopicEchoPub(unittest.TestCase):
     def test_pub_yaml(self, launch_service, proc_info, proc_output):
         command_action = ExecuteProcess(
             # yaml file prevails to the values 'data: hello'
-            cmd=(['ros2', 'topic', 'pub', '/clitest/topic/chatter',
+            cmd=(['ros2', 'topic', 'pub', '-r', '10', '/clitest/topic/chatter',
                   'std_msgs/String', '--yaml-file',
                   str(TEST_RESOURCES_DIR / 'chatter.yaml')]),
             additional_env={
