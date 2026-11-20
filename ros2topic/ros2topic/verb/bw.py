@@ -34,7 +34,6 @@ from collections import defaultdict
 import functools
 import sys
 import threading
-import time
 import traceback
 
 import rclpy
@@ -327,10 +326,13 @@ def _rostopic_bw(node, topics, qos_args, window_size=DEFAULT_WINDOW_SIZE, all_to
         return 1
 
     try:
+        stop_printing = threading.Event()
+
         def thread_func():
             while rclpy.ok():
                 rt.print_bw(topics, clear_screen=all_topics)
-                time.sleep(1.0)
+                if stop_printing.wait(1.0):
+                    break
 
         print_thread = threading.Thread(target=thread_func)
         print_thread.start()
@@ -341,5 +343,6 @@ def _rostopic_bw(node, topics, qos_args, window_size=DEFAULT_WINDOW_SIZE, all_to
     finally:
         node.destroy_node()
         rclpy.try_shutdown()
+        stop_printing.set()
         print_thread.join()
     return 0
