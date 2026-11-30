@@ -14,24 +14,22 @@
 
 import argparse
 
+import pytest
+
 from ros2topic.verb.pub import PubVerb
 
 
-def _parse(extra_args):
-    parser = argparse.ArgumentParser()
+@pytest.mark.parametrize('option', ['--max-wait-time-secs', '--timeout'])
+def test_pub_timeout_alias(option):
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     PubVerb().add_arguments(parser, 'ros2 topic pub')
-    return parser.parse_args(['/chatter', 'std_msgs/msg/String'] + extra_args)
-
-
-def test_pub_timeout_alias():
-    args = _parse(['--timeout', '2.5'])
+    args = parser.parse_args([
+        '/chatter', 'std_msgs/msg/String', option, '2.5'])
     assert args.max_wait_time_secs == 2.5
 
 
-def test_pub_original_option_still_works():
-    args = _parse(['--max-wait-time-secs', '2.5'])
-    assert args.max_wait_time_secs == 2.5
-
-
-def test_pub_timeout_default_is_none():
-    assert _parse([]).max_wait_time_secs is None
+def test_pub_timeout_default():
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    PubVerb().add_arguments(parser, 'ros2 topic pub')
+    args = parser.parse_args(['/chatter', 'std_msgs/msg/String'])
+    assert args.max_wait_time_secs is None
