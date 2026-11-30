@@ -395,7 +395,7 @@ class TestROS2TopicCLI(unittest.TestCase):
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
     def test_topic_echo(self):
         with self.launch_topic_command(
-            arguments=['echo', '/chatter']
+            arguments=['echo', '--no-lost-messages', '/chatter']
         ) as topic_command:
             assert topic_command.wait_for_output(functools.partial(
                 launch_testing.tools.expect_output, expected_lines=[
@@ -408,7 +408,7 @@ class TestROS2TopicCLI(unittest.TestCase):
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
     def test_no_str_topic_echo(self):
         with self.launch_topic_command(
-            arguments=['echo', '--no-str', '/chatter']
+            arguments=['echo', '--no-lost-messages', '--no-str', '/chatter']
         ) as topic_command:
             assert topic_command.wait_for_output(functools.partial(
                 launch_testing.tools.expect_output, expected_lines=[
@@ -421,7 +421,7 @@ class TestROS2TopicCLI(unittest.TestCase):
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
     def test_csv_topic_echo(self):
         with self.launch_topic_command(
-            arguments=['echo', '--csv', '/defaults']
+            arguments=['echo', '--no-lost-messages', '--csv', '/defaults']
         ) as topic_command:
             assert topic_command.wait_for_output(functools.partial(
                 launch_testing.tools.expect_output, expected_lines=[
@@ -433,7 +433,7 @@ class TestROS2TopicCLI(unittest.TestCase):
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
     def test_no_arr_topic_echo_on_array_message(self):
         with self.launch_topic_command(
-            arguments=['echo', '--no-arr', '/arrays'],
+            arguments=['echo', '--no-lost-messages', '--no-arr', '/arrays'],
         ) as topic_command:
             assert topic_command.wait_for_output(functools.partial(
                 launch_testing.tools.expect_output, expected_lines=[
@@ -477,7 +477,7 @@ class TestROS2TopicCLI(unittest.TestCase):
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
     def test_no_arr_topic_echo_on_seq_message(self):
         with self.launch_topic_command(
-            arguments=['echo', '--no-arr', '/unbounded_sequences'],
+            arguments=['echo', '--no-lost-messages', '--no-arr', '/unbounded_sequences'],
         ) as topic_command:
             assert topic_command.wait_for_output(functools.partial(
                 launch_testing.tools.expect_output, expected_lines=[
@@ -521,7 +521,7 @@ class TestROS2TopicCLI(unittest.TestCase):
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
     def test_no_arr_topic_echo_on_bounded_seq_message(self):
         with self.launch_topic_command(
-            arguments=['echo', '--no-arr', '/bounded_sequences'],
+            arguments=['echo', '--no-lost-messages', '--no-arr', '/bounded_sequences'],
         ) as topic_command:
             assert topic_command.wait_for_output(functools.partial(
                 launch_testing.tools.expect_output, expected_lines=[
@@ -566,7 +566,7 @@ class TestROS2TopicCLI(unittest.TestCase):
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
     def test_truncate_length_topic_echo(self):
         with self.launch_topic_command(
-            arguments=['echo', '--truncate-length', '5', '/chatter'],
+            arguments=['echo', '--no-lost-messages', '--truncate-length', '5', '/chatter'],
         ) as topic_command:
             assert topic_command.wait_for_output(functools.partial(
                 launch_testing.tools.expect_output, expected_lines=[
@@ -579,7 +579,7 @@ class TestROS2TopicCLI(unittest.TestCase):
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
     def test_topic_echo_field(self):
         with self.launch_topic_command(
-            arguments=['echo', '/arrays', '--field', 'alignment_check'],
+            arguments=['echo', '--no-lost-messages', '/arrays', '--field', 'alignment_check'],
         ) as topic_command:
             assert topic_command.wait_for_output(functools.partial(
                 launch_testing.tools.expect_output, expected_lines=[
@@ -590,9 +590,27 @@ class TestROS2TopicCLI(unittest.TestCase):
         assert topic_command.wait_for_shutdown(timeout=10)
 
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
+<<<<<<< HEAD
+=======
+    def test_topic_echo_multi_fields(self):
+        with self.launch_topic_command(
+            arguments=['echo', '--no-lost-messages',
+                       '/defaults', '--field', 'int8_value', '--field', 'uint8_value'],
+        ) as topic_command:
+            assert topic_command.wait_for_output(functools.partial(
+                launch_testing.tools.expect_output, expected_lines=[
+                    '-50',
+                    '200',
+                    '---',
+                ], strict=True
+            ), timeout=10)
+        assert topic_command.wait_for_shutdown(timeout=10)
+
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
+>>>>>>> 1bc6a68 (Fix flaky ros2topic echo tests due to lost-message reports (#1383))
     def test_topic_echo_field_nested(self):
         with self.launch_topic_command(
-            arguments=['echo', '/cmd_vel', '--field', 'twist.angular'],
+            arguments=['echo', '--no-lost-messages', '/cmd_vel', '--field', 'twist.angular'],
         ) as topic_command:
             assert topic_command.wait_for_output(functools.partial(
                 launch_testing.tools.expect_output, expected_lines=[
@@ -605,9 +623,57 @@ class TestROS2TopicCLI(unittest.TestCase):
         assert topic_command.wait_for_shutdown(timeout=10)
 
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
+<<<<<<< HEAD
+=======
+    def test_topic_echo_field_array(self):
+        with self.launch_topic_command(
+            arguments=['echo', '--no-lost-messages',
+                       '/arrays', '--field', 'float32_values_default.[2]'],
+        ) as topic_command:
+            assert topic_command.wait_for_output(functools.partial(
+                launch_testing.tools.expect_output, expected_lines=[
+                    '-1.125',
+                    '---',
+                ], strict=True
+            ), timeout=10)
+        assert topic_command.wait_for_shutdown(timeout=10)
+
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
+    def test_topic_echo_multi_fields_nested(self):
+        with self.launch_topic_command(
+            arguments=['echo', '--no-lost-messages', '/cmd_vel', '--field', 'twist.linear.x',
+                       '--field', 'twist.linear.y'],
+        ) as topic_command:
+            assert topic_command.wait_for_output(functools.partial(
+                launch_testing.tools.expect_output, expected_lines=[
+                    '1.0',
+                    '0.0',
+                    '---',
+                ], strict=True
+            ), timeout=10)
+        assert topic_command.wait_for_shutdown(timeout=10)
+
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
+    def test_topic_echo_multi_fields_array(self):
+        with self.launch_topic_command(
+            arguments=['echo', '--no-lost-messages',
+                       '/arrays', '--field', 'float32_values_default.[2]',
+                       '--field', 'string_values_default.[1]'],
+        ) as topic_command:
+            assert topic_command.wait_for_output(functools.partial(
+                launch_testing.tools.expect_output, expected_lines=[
+                    '-1.125',
+                    'max value',
+                    '---',
+                ], strict=True
+            ), timeout=10)
+        assert topic_command.wait_for_shutdown(timeout=10)
+
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
+>>>>>>> 1bc6a68 (Fix flaky ros2topic echo tests due to lost-message reports (#1383))
     def test_topic_echo_field_not_a_member(self):
         with self.launch_topic_command(
-            arguments=['echo', '/arrays', '--field', 'not_member'],
+            arguments=['echo', '--no-lost-messages', '/arrays', '--field', 'not_member'],
         ) as topic_command:
             assert topic_command.wait_for_output(functools.partial(
                 launch_testing.tools.expect_output, expected_lines=[
@@ -616,9 +682,78 @@ class TestROS2TopicCLI(unittest.TestCase):
             ), timeout=10)
         assert topic_command.wait_for_shutdown(timeout=10)
 
+<<<<<<< HEAD
+=======
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
+    def test_topic_echo_field_array_not_an_array(self):
+        with self.launch_topic_command(
+            arguments=['echo', '--no-lost-messages',
+                       '/arrays', '--field', 'float32_values_default.[0].[0]'],
+        ) as topic_command:
+            assert topic_command.wait_for_output(functools.partial(
+                launch_testing.tools.expect_output, expected_lines=[
+                    "Invalid field 'float32_values_default.[0].[0]': invalid index to "
+                    'scalar variable.',
+                ], strict=True
+            ), timeout=10)
+        assert topic_command.wait_for_shutdown(timeout=10)
+
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
+    def test_topic_echo_field_array_index_out_of_bounds(self):
+        with self.launch_topic_command(
+            arguments=['echo', '--no-lost-messages',
+                       '/arrays', '--field', 'float32_values_default.[3]'],
+        ) as topic_command:
+            assert topic_command.wait_for_output(functools.partial(
+                launch_testing.tools.expect_output, expected_lines=[
+                    "Invalid field 'float32_values_default.[3]': index 3 is out of bounds "
+                    'for axis 0 with size 3',
+                ], strict=True
+            ), timeout=10)
+        assert topic_command.wait_for_shutdown(timeout=10)
+
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
+    def test_topic_echo_field_array_no_index(self):
+        with self.launch_topic_command(
+            arguments=['echo', '--no-lost-messages',
+                       '/arrays', '--field', 'float32_values_default.[abc]'],
+        ) as topic_command:
+            assert topic_command.wait_for_output(functools.partial(
+                launch_testing.tools.expect_output, expected_lines=[
+                    "Invalid field 'float32_values_default.[abc]': 'numpy.ndarray' object "
+                    "has no attribute '[abc]'",
+                ], strict=True
+            ), timeout=10)
+        assert topic_command.wait_for_shutdown(timeout=10)
+
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
+    def test_topic_echo_multi_fields_not_a_member(self):
+        with self.launch_topic_command(
+            arguments=['echo', '--no-lost-messages',
+                       '/arrays', '--field', 'not_member', '--field', 'alignment_check'],
+        ) as topic_command:
+            assert topic_command.wait_for_output(functools.partial(
+                launch_testing.tools.expect_output, expected_lines=[
+                    "Invalid field 'not_member': 'Arrays' object has no attribute 'not_member'",
+                ], strict=True
+            ), timeout=10)
+        assert topic_command.wait_for_shutdown(timeout=10)
+
+        with self.launch_topic_command(
+            arguments=['echo', '--no-lost-messages',
+                       '/arrays', '--field', 'alignment_check', '--field', 'not_member'],
+        ) as topic_command:
+            assert topic_command.wait_for_output(functools.partial(
+                launch_testing.tools.expect_output, expected_lines=[
+                    "Invalid field 'not_member': 'Arrays' object has no attribute 'not_member'",
+                ], strict=True
+            ), timeout=10)
+        assert topic_command.wait_for_shutdown(timeout=10)
+
+>>>>>>> 1bc6a68 (Fix flaky ros2topic echo tests due to lost-message reports (#1383))
     def test_topic_echo_field_invalid(self):
         with self.launch_topic_command(
-            arguments=['echo', '/arrays', '--field', '/'],
+            arguments=['echo', '--no-lost-messages', '/arrays', '--field', '/'],
         ) as topic_command:
             assert topic_command.wait_for_output(functools.partial(
                 launch_testing.tools.expect_output, expected_lines=[
@@ -628,7 +763,7 @@ class TestROS2TopicCLI(unittest.TestCase):
         assert topic_command.wait_for_shutdown(timeout=10)
 
         with self.launch_topic_command(
-            arguments=['echo', '/arrays', '--field', '.'],
+            arguments=['echo', '--no-lost-messages', '/arrays', '--field', '.'],
         ) as topic_command:
             assert topic_command.wait_for_output(functools.partial(
                 launch_testing.tools.expect_output, expected_lines=[
@@ -637,9 +772,35 @@ class TestROS2TopicCLI(unittest.TestCase):
             ), timeout=10)
         assert topic_command.wait_for_shutdown(timeout=10)
 
+<<<<<<< HEAD
+=======
+    def test_topic_echo_multi_fields_invalid(self):
+        with self.launch_topic_command(
+            arguments=['echo', '--no-lost-messages',
+                       '/arrays', '--field', '/', '--field', 'alignment_check'],
+        ) as topic_command:
+            assert topic_command.wait_for_output(functools.partial(
+                launch_testing.tools.expect_output, expected_lines=[
+                    "Invalid field '/': 'Arrays' object has no attribute '/'",
+                ], strict=True
+            ), timeout=10)
+        assert topic_command.wait_for_shutdown(timeout=10)
+
+        with self.launch_topic_command(
+            arguments=['echo', '--no-lost-messages',
+                       '/arrays', '--field', 'alignment_check', '--field', '.'],
+        ) as topic_command:
+            assert topic_command.wait_for_output(functools.partial(
+                launch_testing.tools.expect_output, expected_lines=[
+                    "Invalid field value '.'",
+                ], strict=True
+            ), timeout=10)
+        assert topic_command.wait_for_shutdown(timeout=10)
+
+>>>>>>> 1bc6a68 (Fix flaky ros2topic echo tests due to lost-message reports (#1383))
     def test_topic_echo_no_publisher(self):
         with self.launch_topic_command(
-            arguments=['echo', '/this_topic_has_no_pub'],
+            arguments=['echo', '--no-lost-messages', '/this_topic_has_no_pub'],
         ) as topic_command:
             assert topic_command.wait_for_shutdown(timeout=2)
         assert topic_command.exit_code != launch_testing.asserts.EXIT_OK
