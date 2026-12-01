@@ -14,6 +14,7 @@
 
 import sys
 
+from rcl_interfaces.msg import ParameterType
 from rclpy.parameter import PARAMETER_SEPARATOR_STRING
 from ros2cli.node.direct import DirectNode
 from ros2cli.node.strategy import add_arguments
@@ -101,12 +102,13 @@ class DumpVerb(VerbExtension):
                 # pass through here, no parameters are available with this node.
                 # since this is not failure, it proceeds to print the yaml as consistent behavior.
                 pass
-            parameter_values = [get_value(parameter_value=i) for i in response.values]
-
             # create dictionary with parameter names and values
-            for param_name, pval in zip(parameter_names, parameter_values):
+            for param_name, parameter_value in zip(parameter_names, response.values):
+                if parameter_value.type == ParameterType.PARAMETER_NOT_SET:
+                    continue
                 self.insert_dict(
-                    yaml_output[node_name.full_name]['ros__parameters'], param_name, pval)
+                    yaml_output[node_name.full_name]['ros__parameters'], param_name,
+                    get_value(parameter_value=parameter_value))
 
             print(yaml.dump(yaml_output, default_flow_style=False))
             return
