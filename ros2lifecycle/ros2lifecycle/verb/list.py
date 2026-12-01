@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from argparse import SUPPRESS
+
 from ros2cli.node.direct import DirectNode
 from ros2cli.node.strategy import add_arguments
 from ros2cli.node.strategy import NodeStrategy
@@ -35,8 +37,8 @@ class ListVerb(VerbExtension):
         arg.completer = NodeNameCompleter(
             include_hidden_nodes_key='include_hidden_nodes')
         parser.add_argument(
-            '--include-hidden-nodes', action='store_true',
-            help='Consider hidden nodes as well')
+            '--include-hidden-nodes', action='store_true', default=True,
+            help=SUPPRESS)
         parser.add_argument(
             '-a', '--all', action='store_true',
             help='Display all existing transitions')
