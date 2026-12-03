@@ -1,7 +1,15 @@
+@{
+import json
+
+# TOML basic strings share their escape sequences with JSON strings, but TOML also
+# requires U+007F to be escaped.
+author = json.dumps(f'{maintainer_name} <{maintainer_email}>', ensure_ascii=False)
+author = author.replace('\x7f', '\\u007f')
+}@
 [package]
 name = "@project_name"
 version = "0.0.1"
-authors = ["@maintainer_name <@maintainer_email>"]
+authors = [@author]
 edition = "2021"
 
 [[bin]]
