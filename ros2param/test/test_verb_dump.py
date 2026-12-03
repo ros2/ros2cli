@@ -100,6 +100,7 @@ def generate_test_description(rmw_implementation):
         name=TEST_NODE,
         namespace=TEST_NAMESPACE,
         arguments=[path_to_parameter_node_script],
+        additional_env={'ROS2PARAM_TEST_DECLARE_UNSET': '1'},
     )
 
     return LaunchDescription([
@@ -220,6 +221,7 @@ class TestVerbDump(unittest.TestCase):
         ) as param_dump_command:
             assert param_dump_command.wait_for_shutdown(timeout=TEST_TIMEOUT)
         assert param_dump_command.exit_code == launch_testing.asserts.EXIT_OK
+        assert '    unset:' not in param_dump_command.output.splitlines()
         assert launch_testing.tools.expect_output(
             expected_text=EXPECTED_PARAMETER_FILE + '\n',
             text=param_dump_command.output,
