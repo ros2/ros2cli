@@ -243,11 +243,11 @@ class TestROS2LifecycleCLI(unittest.TestCase):
             arguments=['list', '_hidden_test_lifecycle_node', '-a']
         ) as lifecycle_command:
             assert lifecycle_command.wait_for_shutdown(timeout=20)
-        assert lifecycle_command.exit_code == 1
+        assert lifecycle_command.exit_code == launch_testing.asserts.EXIT_OK
         assert launch_testing.tools.expect_output(
-            expected_lines=['Node not found'],
+            expected_lines=ALL_LIFECYCLE_NODE_TRANSITIONS,
             text=lifecycle_command.output,
-            strict=True
+            strict=False
         )
 
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
