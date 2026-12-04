@@ -100,8 +100,8 @@ def create_package_environment(package, destination_directory):
     package_xml_config = {
             'package_format': package.package_format,
             'package_name': package.name,
-            'package_description': package.description,
-            'maintainer_email': package.maintainers[0].email,
+            'package_description': package.description or '',
+            'maintainer_email': package.maintainers[0].email or '',
             'maintainer_name': package.maintainers[0].name,
             'package_license': package.licenses[0],
             'buildtool_dependencies': package.buildtool_depends,
@@ -135,12 +135,12 @@ def create_package_environment(package, destination_directory):
 def populate_ament_python(package, package_directory, source_directory, python_node_name):
     setup_py_config = {
             'project_name': package.name,
-            'maintainer_email': package.maintainers[0].email,
+            'maintainer_email': package.maintainers[0].email or '',
             'maintainer_name': package.maintainers[0].name,
             'package_license': package.licenses[0],
             'node_name': python_node_name,
             'test_dependencies': package.test_depends,
-            'package_description': package.description
+            'package_description': package.description or ''
             }
 
     _create_template_file('ament_python',
@@ -329,7 +329,7 @@ def populate_ament_cargo(package, package_directory, cargo_library_name):
             'project_name': package.name,
             'dependencies': [str(dep) for dep in package.build_depends],
             'cargo_library_name': cargo_library_name,
-            'maintainer_email': package.maintainers[0].email,
+            'maintainer_email': package.maintainers[0].email or '',
             'maintainer_name': package.maintainers[0].name,
             }
     _create_template_file(

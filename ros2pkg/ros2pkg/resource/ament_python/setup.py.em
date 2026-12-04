@@ -14,10 +14,10 @@ setup(
     package_data={'': ['py.typed']},
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='@maintainer_name',
-    maintainer_email='@maintainer_email',
-    description='@package_description',
-    license='@package_license',
+    maintainer=@(repr(maintainer_name)),
+    maintainer_email=@(repr(maintainer_email)),
+    description=@(repr(package_description)),
+    license=@(repr(package_license)),
     extras_require={
         'test': [
             'pytest',
