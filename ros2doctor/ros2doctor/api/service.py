@@ -14,7 +14,7 @@
 
 from typing import Literal
 
-from ros2cli.node.direct import DirectNode
+from ros2cli.node.strategy import NodeStrategy
 from ros2doctor.api import DoctorReport
 from ros2doctor.api import get_service_names
 from ros2doctor.api import Report
@@ -33,9 +33,9 @@ class ServiceReport(DoctorReport):
             report.add_to_report('service', 'none')
             report.add_to_report('service count', 0)
             report.add_to_report('client count', 0)
-        with DirectNode(None) as node:
+        with NodeStrategy(None) as node:
             for service_name in to_be_reported:
                 report.add_to_report('service', service_name)
-                report.add_to_report('service count', node.node.count_services(service_name))
-                report.add_to_report('client count', node.node.count_clients(service_name))
+                report.add_to_report('service count', node.count_services(service_name))
+                report.add_to_report('client count', node.count_clients(service_name))
         return report
