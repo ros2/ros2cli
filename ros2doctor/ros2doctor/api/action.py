@@ -16,7 +16,7 @@ from typing import Literal
 
 from ros2action.api import get_action_clients_and_servers
 from ros2action.api import get_action_names
-from ros2cli.node.direct import DirectNode
+from ros2cli.node.strategy import NodeStrategy
 from ros2doctor.api import DoctorReport
 from ros2doctor.api import Report
 
@@ -29,7 +29,7 @@ class ActionReport(DoctorReport):
 
     def report(self) -> Report:
         report = Report('ACTION LIST')
-        with DirectNode(None) as node:
+        with NodeStrategy(None) as node:
             to_be_reported = get_action_names(node=node)
             if not to_be_reported:
                 report.add_to_report('action', 'none')

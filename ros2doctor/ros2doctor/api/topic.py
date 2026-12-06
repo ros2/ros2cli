@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from ros2cli.node.direct import DirectNode
+from ros2cli.node.strategy import NodeStrategy
 from ros2doctor.api import DoctorCheck
 from ros2doctor.api import DoctorReport
 from ros2doctor.api import get_topic_names
@@ -34,7 +34,7 @@ class TopicCheck(DoctorCheck):
         """Check publisher and subscriber counts."""
         result = Result()
         to_be_checked = get_topic_names(skip_topics=SKIP_TOPICS)
-        with DirectNode(None) as node:
+        with NodeStrategy(None) as node:
             for topic in to_be_checked:
                 pub_count = node.count_publishers(topic)
                 sub_count = node.count_subscribers(topic)
@@ -60,7 +60,7 @@ class TopicReport(DoctorReport):
             report.add_to_report('topic', 'none')
             report.add_to_report('publisher count', 0)
             report.add_to_report('subscriber count', 0)
-        with DirectNode(None) as node:
+        with NodeStrategy(None) as node:
             for topic in to_be_reported:
                 report.add_to_report('topic', topic)
                 report.add_to_report('publisher count', node.count_publishers(topic))
