@@ -16,6 +16,8 @@
 import argparse
 import builtins
 import functools
+import io
+import os
 import signal
 import sys
 
@@ -23,6 +25,23 @@ from rclpy.executors import ExternalShutdownException
 
 from ros2cli.color import ColorState
 from ros2cli.command import add_subparsers_on_demand
+
+
+def _silence_broken_pipe():
+    """Redirect stdout to os.devnull if flushing fails on a broken pipe."""
+    try:
+        sys.stdout.flush()
+    except OSError:
+        try:
+            devnull = os.open(os.devnull, os.O_WRONLY)
+        except OSError:
+            return
+        try:
+            os.dup2(devnull, sys.stdout.fileno())
+        except (AttributeError, io.UnsupportedOperation, ValueError, OSError):
+            pass
+        finally:
+            os.close(devnull)
 
 
 def main(*, script_name='ros2', argv=None, description=None, extension=None):
@@ -95,7 +114,11 @@ def main(*, script_name='ros2', argv=None, description=None, extension=None):
 
     # handle the case that no command was passed
     if extension is None:
-        parser.print_help()
+        try:
+            parser.print_help()
+        except BrokenPipeError:
+            _silence_broken_pipe()
+            return 1
         return 0
 
     # call the main method of the extension
@@ -105,6 +128,9 @@ def main(*, script_name='ros2', argv=None, description=None, extension=None):
         rc = signal.SIGINT
     except ExternalShutdownException:
         rc = signal.SIGTERM
+    except BrokenPipeError:
+        _silence_broken_pipe()
+        rc = 1
     except RuntimeError as e:
         rc = str(e)
     return rc
