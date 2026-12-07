@@ -115,6 +115,23 @@ class TestROS2TopicUseSimTime(unittest.TestCase):
         self.node.destroy_node()
         rclpy.shutdown(context=self.context)
 
+    def spin_until_output(self, command, condition, timeout):
+        """Spin the test node until condition(output of command) is true or timeout passes."""
+        deadline = time.monotonic() + timeout
+        while True:
+            try:
+                output = command.output
+            except KeyError:
+                # The command has not printed anything yet.
+                output = ''
+            if condition(output):
+                return True
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return False
+            # Cap the wait so that the condition is checked often.
+            self.executor.spin_once(timeout_sec=min(remaining, 0.1))
+
     @launch_testing.markers.retry_on_failure(times=5)
     def test_pub_times(self, launch_service, proc_info, proc_output):
         # test method:
@@ -144,10 +161,8 @@ class TestROS2TopicUseSimTime(unittest.TestCase):
             ) as command:
                 # Check if the command line is ready to receive /clock messages
                 self.wait_for_command_online()
-                # The process will end up in around 2.5s (here we set 3s)
-                self.executor.spin_until_future_complete(
-                    rclpy.task.Future(), timeout_sec=3
-                )
+                # The process will end up in around 2.5s
+                self.spin_until_output(command, lambda output: command.terminated, timeout=3)
                 assert command.wait_for_shutdown(timeout=5)
             assert launch_testing.tools.expect_output(
                 expected_lines=[
@@ -211,10 +226,9 @@ class TestROS2TopicUseSimTime(unittest.TestCase):
             ) as command:
                 # Check if the command line is ready to receive /clock messages
                 self.wait_for_command_online()
-                # The future won't complete - we will hit the timeout
-                self.executor.spin_until_future_complete(
-                    rclpy.task.Future(), timeout_sec=5
-                )
+                self.spin_until_output(
+                    command, lambda output: re.search(r'average rate: 0.500', output),
+                    timeout=5)
                 assert command.wait_for_output(functools.partial(
                     launch_testing.tools.expect_output, expected_lines=[
                         # without speed up, the average rate should be 1.0
@@ -270,10 +284,9 @@ class TestROS2TopicUseSimTime(unittest.TestCase):
             ) as command:
                 # Check if the command line is ready to receive /clock messages
                 self.wait_for_command_online()
-                # The future won't complete - we will hit the timeout
-                self.executor.spin_until_future_complete(
-                    rclpy.task.Future(), timeout_sec=10
-                )
+                self.spin_until_output(
+                    command, lambda output: re.search(r'(8|9) B/s from \d+ messages', output),
+                    timeout=10)
                 assert command.wait_for_output(functools.partial(
                     launch_testing.tools.expect_output, expected_lines=[
                         # without speed up, the average band width should be 16 B

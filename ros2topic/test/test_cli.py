@@ -811,7 +811,7 @@ class TestROS2TopicCLI(unittest.TestCase):
         with self.launch_topic_command(
             arguments=[
                 'pub',
-                '--keep-alive', '3',  # seconds
+                '-r', '10',
                 '--qos-durability', 'transient_local',
                 '--qos-reliability', 'reliable',
                 '/chit_chatter',
@@ -837,7 +837,7 @@ class TestROS2TopicCLI(unittest.TestCase):
         with self.launch_topic_command(
             arguments=[
                 'pub', '--once',
-                '--keep-alive', '3',  # seconds
+                '--keep-alive', '1',  # seconds
                 '--qos-durability', 'transient_local',
                 '--qos-reliability', 'reliable',
                 '/chit_chatter',
@@ -875,7 +875,7 @@ class TestROS2TopicCLI(unittest.TestCase):
             self.launch_topic_command(
                 arguments=[
                     'pub', '--once',
-                    '--keep-alive', '3',  # seconds
+                    '--keep-alive', '1',  # seconds
                     '-w', '2',
                     '--qos-durability', 'transient_local',
                     '--qos-reliability', 'reliable',
@@ -908,8 +908,8 @@ class TestROS2TopicCLI(unittest.TestCase):
         with self.launch_topic_command(
             arguments=[
                 'pub',
+                '-r', '10',
                 '-p', '2',
-                '--keep-alive', '3',  # seconds
                 '--qos-durability', 'transient_local',
                 '--qos-reliability', 'reliable',
                 '/chit_chatter',
@@ -967,7 +967,7 @@ class TestROS2TopicCLI(unittest.TestCase):
 
         head_line = topic_command.output.splitlines()[0]
         average_rate = float(average_rate_line_pattern.match(head_line).group(1))
-        assert math.isclose(average_rate, 1., rel_tol=1e-2)
+        assert math.isclose(average_rate, 10., rel_tol=1e-2)
 
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
     def test_multiple_topics_hz(self):
@@ -992,11 +992,11 @@ class TestROS2TopicCLI(unittest.TestCase):
 
         chatter_line = topic_command.output.splitlines()[4]
         chatter_average_rate = float(chatter_line_pattern.match(chatter_line).group(1))
-        assert math.isclose(chatter_average_rate, 1., rel_tol=1e-2)
+        assert math.isclose(chatter_average_rate, 10., rel_tol=1e-2)
         hidden_chatter_line = topic_command.output.splitlines()[5]
         hidden_chatter_average_rate = float(hidden_chatter_line_pattern.match(
             hidden_chatter_line).group(1))
-        assert math.isclose(hidden_chatter_average_rate, 1., rel_tol=1e-2)
+        assert math.isclose(hidden_chatter_average_rate, 10., rel_tol=1e-2)
 
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
     def test_filtered_topic_hz(self):
@@ -1021,7 +1021,7 @@ class TestROS2TopicCLI(unittest.TestCase):
 
         head_line = topic_command.output.splitlines()[0]
         average_rate = float(average_rate_line_pattern.match(head_line).group(1))
-        assert math.isclose(average_rate, 0.5, rel_tol=1e-2)
+        assert math.isclose(average_rate, 5., rel_tol=1e-2)
 
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
     def test_topic_bw(self):

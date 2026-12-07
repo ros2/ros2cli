@@ -25,7 +25,7 @@ class TalkerNode(Node):
         super().__init__('talker_node')
         self.count = 1
         self.pub = self.create_publisher(String, 'chatter', 10)
-        self.tmr = self.create_timer(1.0, self.callback)
+        self.tmr = self.create_timer(0.1, self.callback)
 
     def callback(self):
         self.pub.publish(String(data='Hello World: {0}'.format(self.count)))

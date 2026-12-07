@@ -14,6 +14,7 @@
 
 import re
 import sys
+import time
 import unittest
 
 from geometry_msgs.msg import PointStamped  # Used because delay requires a message with a header
@@ -102,6 +103,23 @@ class TestROS2TopicBwDelayHz(unittest.TestCase):
         self.node.destroy_node()
         rclpy.shutdown(context=self.context)
 
+    def spin_until_output(self, command, condition, timeout):
+        """Spin the test node until condition(output of command) is true or timeout passes."""
+        deadline = time.monotonic() + timeout
+        while True:
+            try:
+                output = command.output
+            except KeyError:
+                # The command has not printed anything yet.
+                output = ''
+            if condition(output):
+                return True
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return False
+            # Cap the wait so that the condition is checked often.
+            self.executor.spin_once(timeout_sec=min(remaining, 0.1))
+
     def helper_verb_basic(self, launch_service, proc_info, proc_output, verb, success_regex):
         params = [
             (f'/clitest/topic/{verb}_basic', False, True),
@@ -143,9 +161,10 @@ class TestROS2TopicBwDelayHz(unittest.TestCase):
                         # Skip this test if the QoS between the publisher and subscription
                         # are compatible according to the underlying middleware.
                         comp, reason = qos_check_compatible(
-                            rostopic_qos_profile, publisher_qos_profile)
+                            publisher_qos_profile, rostopic_qos_profile)
                         if comp == QoSCompatibility.OK or comp == QoSCompatibility.WARNING:
-                            raise unittest.SkipTest()
+                            # Not skipTest(): a skipped subTest makes retry_on_failure retry.
+                            continue
 
                 publisher = self.node.create_publisher(PointStamped, topic, publisher_qos_profile)
                 assert publisher
@@ -182,10 +201,13 @@ class TestROS2TopicBwDelayHz(unittest.TestCase):
                             filtered_rmw_implementation=get_rmw_implementation_identifier()
                         )
                     ) as command:
-                        # The future won't complete - we will hit the timeout
-                        self.executor.spin_until_future_complete(
-                            rclpy.task.Future(), timeout_sec=5
-                        )
+                        if compatible_qos:
+                            def output_found(output):
+                                return re.search(success_regex, output, flags=re.MULTILINE)
+                        else:
+                            def output_found(output):
+                                return 'offering incompatible QoS' in output
+                        self.spin_until_output(command, output_found, timeout=5)
                     command.wait_for_shutdown(timeout=10)
                     # Check results
                     if compatible_qos:
@@ -282,10 +304,10 @@ class TestROS2TopicBwDelayHz(unittest.TestCase):
                     filtered_rmw_implementation=get_rmw_implementation_identifier()
                 )
             ) as command:
-                # Let it run for a few seconds to collect statistics
-                self.executor.spin_until_future_complete(
-                    rclpy.task.Future(), timeout_sec=5
-                )
+                self.spin_until_output(
+                    command,
+                    lambda output: 'rate' in output and all(t in output for t in topics),
+                    timeout=5)
             command.wait_for_shutdown(timeout=10)
 
             assert command.output, 'hz --all CLI printed no output'
@@ -382,10 +404,10 @@ class TestROS2TopicBwDelayHz(unittest.TestCase):
                     filtered_rmw_implementation=get_rmw_implementation_identifier()
                 )
             ) as command:
-                # The future won't complete - we will hit the timeout
-                self.executor.spin_until_future_complete(
-                    rclpy.task.Future(), timeout_sec=5
-                )
+                self.spin_until_output(
+                    command,
+                    lambda output: 'window' in output and topic1 in output and topic2 in output,
+                    timeout=5)
             command.wait_for_shutdown(timeout=10)
             # Check results
             assert command.output, 'bw CLI printed no output'
@@ -447,10 +469,10 @@ class TestROS2TopicBwDelayHz(unittest.TestCase):
                     filtered_rmw_implementation=get_rmw_implementation_identifier()
                 )
             ) as command:
-                # Let it run for a few seconds to collect statistics
-                self.executor.spin_until_future_complete(
-                    rclpy.task.Future(), timeout_sec=5
-                )
+                self.spin_until_output(
+                    command,
+                    lambda output: 'bandwidth' in output and all(t in output for t in topics),
+                    timeout=5)
             command.wait_for_shutdown(timeout=10)
 
             assert command.output, 'bw --all CLI printed no output'

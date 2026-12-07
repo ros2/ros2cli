@@ -34,7 +34,6 @@ from collections import defaultdict
 import functools
 import math
 import threading
-import time
 
 import rclpy
 
@@ -408,10 +407,13 @@ def _rostopic_hz(node, topics, qos_args, window_size=DEFAULT_WINDOW_SIZE, filter
     # rate hz can observe at a few kHz.
     executor = EventsExecutor()
     try:
+        stop_printing = threading.Event()
+
         def thread_func():
             while rclpy.ok():
                 rt.print_hz(topics, clear_screen=all_topics)
-                time.sleep(1.0)
+                if stop_printing.wait(1.0):
+                    break
 
         print_thread = threading.Thread(target=thread_func)
         print_thread.start()
@@ -424,5 +426,6 @@ def _rostopic_hz(node, topics, qos_args, window_size=DEFAULT_WINDOW_SIZE, filter
         executor.shutdown()
         node.destroy_node()
         rclpy.try_shutdown()
+        stop_printing.set()
         print_thread.join()
     return 0

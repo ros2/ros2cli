@@ -16,6 +16,7 @@ import functools
 import pathlib
 import re
 import sys
+import time
 import unittest
 
 from launch import LaunchDescription
@@ -35,6 +36,7 @@ import launch_testing_ros.tools
 import pytest
 
 import rclpy
+from rclpy.event_handler import SubscriptionEventCallbacks
 from rclpy.executors import SingleThreadedExecutor
 from rclpy.qos import DurabilityPolicy
 from rclpy.qos import qos_check_compatible
@@ -106,6 +108,23 @@ class TestROS2TopicEchoPub(unittest.TestCase):
         self.node.destroy_node()
         rclpy.shutdown(context=self.context)
 
+    def spin_until_output(self, command, condition, timeout):
+        """Spin the test node until condition(output of command) is true or timeout passes."""
+        deadline = time.monotonic() + timeout
+        while True:
+            try:
+                output = command.output
+            except KeyError:
+                # The command has not printed anything yet.
+                output = ''
+            if condition(output):
+                return True
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return False
+            # Cap the wait so that the condition is checked often.
+            self.executor.spin_once(timeout_sec=min(remaining, 0.1))
+
     @launch_testing.markers.retry_on_failure(times=5)
     def test_pub_basic(self, launch_service, proc_info, proc_output):
         params = [
@@ -157,7 +176,8 @@ class TestROS2TopicEchoPub(unittest.TestCase):
                         comp, reason = qos_check_compatible(
                             rostopic_qos_profile, subscription_qos_profile)
                         if comp == QoSCompatibility.OK:
-                            raise unittest.SkipTest()
+                            # Not skipTest(): a skipped subTest makes retry_on_failure retry.
+                            continue
 
                 future = rclpy.task.Future()
 
@@ -167,8 +187,13 @@ class TestROS2TopicEchoPub(unittest.TestCase):
                     received_message_count += 1
                     future.set_result(True)
 
+                event_callbacks = None
+                if not compatible_qos:
+                    event_callbacks = SubscriptionEventCallbacks(
+                        incompatible_qos=lambda event: future.set_result(False))
                 subscription = self.node.create_subscription(
-                    String, topic, message_callback, subscription_qos_profile)
+                    String, topic, message_callback, subscription_qos_profile,
+                    event_callbacks=event_callbacks)
                 assert subscription
 
                 try:
@@ -259,7 +284,8 @@ class TestROS2TopicEchoPub(unittest.TestCase):
     def test_pub_maxwait_yields(self, launch_service, proc_info, proc_output):
         topic = '/clitest/topic/pub/max_wait_timeout'
         command_action = ExecuteProcess(
-            cmd=(['ros2', 'topic', 'pub', '-t', '10', '--max-wait-time-secs', '20', topic,
+            cmd=(['ros2', 'topic', 'pub', '-t', '10', '-r', '10', '--max-wait-time-secs', '20',
+                  topic,
                   'std_msgs/String', 'data: hello']),
             additional_env={
                 'PYTHONUNBUFFERED': '1'
@@ -287,7 +313,8 @@ class TestROS2TopicEchoPub(unittest.TestCase):
     @launch_testing.markers.retry_on_failure(times=5)
     def test_pub_times(self, launch_service, proc_info, proc_output):
         command_action = ExecuteProcess(
-            cmd=(['ros2', 'topic', 'pub', '-t', '5', '-w', '0', '/clitest/topic/pub_times',
+            cmd=(['ros2', 'topic', 'pub', '-t', '5', '-r', '10', '-w', '0',
+                  '/clitest/topic/pub_times',
                   'std_msgs/String', 'data: hello']),
             additional_env={
                 'PYTHONUNBUFFERED': '1'
@@ -324,7 +351,7 @@ class TestROS2TopicEchoPub(unittest.TestCase):
     def test_pub_yaml(self, launch_service, proc_info, proc_output):
         command_action = ExecuteProcess(
             # yaml file prevails to the values 'data: hello'
-            cmd=(['ros2', 'topic', 'pub', '/clitest/topic/chatter',
+            cmd=(['ros2', 'topic', 'pub', '-r', '10', '/clitest/topic/chatter',
                   'std_msgs/String', '--yaml-file',
                   str(TEST_RESOURCES_DIR / 'chatter.yaml')]),
             additional_env={
@@ -399,9 +426,10 @@ class TestROS2TopicEchoPub(unittest.TestCase):
                         # Skip this test if the QoS between the publisher and subscription
                         # are compatible according to the underlying middleware.
                         comp, reason = qos_check_compatible(
-                            rostopic_qos_profile, publisher_qos_profile)
+                            publisher_qos_profile, rostopic_qos_profile)
                         if comp == QoSCompatibility.OK or comp == QoSCompatibility.WARNING:
-                            raise unittest.SkipTest()
+                            # Not skipTest(): a skipped subTest makes retry_on_failure retry.
+                            continue
                 if not message_lost:
                     echo_extra_options.append('--no-lost-messages')
                 publisher = self.node.create_publisher(String, topic, publisher_qos_profile)
@@ -428,10 +456,13 @@ class TestROS2TopicEchoPub(unittest.TestCase):
                             filtered_rmw_implementation=get_rmw_implementation_identifier()
                         )
                     ) as command:
-                        # The future won't complete - we will hit the timeout
-                        self.executor.spin_until_future_complete(
-                            rclpy.task.Future(), timeout_sec=5
-                        )
+                        if compatible_qos:
+                            def output_found(output):
+                                return 'data: hello' in output.splitlines()
+                        else:
+                            def output_found(output):
+                                return 'offering incompatible QoS' in output
+                        self.spin_until_output(command, output_found, timeout=5)
                     command.wait_for_shutdown(timeout=10)
                     # Check results
                     if compatible_qos:
@@ -467,6 +498,7 @@ class TestROS2TopicEchoPub(unittest.TestCase):
 
                 def publish_message():
                     publisher.publish(String(data='hello'))
+                    publisher.publish(String(data='success'))
 
                 publish_timer = self.node.create_timer(0.5, publish_message)
 
@@ -486,10 +518,12 @@ class TestROS2TopicEchoPub(unittest.TestCase):
                             filtered_rmw_implementation=get_rmw_implementation_identifier()
                         )
                     ) as command:
-                        # The future won't complete - we will hit the timeout
-                        self.executor.spin_until_future_complete(
-                            rclpy.task.Future(), timeout_sec=5
-                        )
+                        # Messages arrive in order, so once the 'success' that follows a
+                        # 'hello' is printed, echo has already processed that 'hello'.
+                        self.spin_until_output(
+                            command,
+                            lambda output: 'hello' in output or output.count('success') >= 2,
+                            timeout=5)
                     command.wait_for_shutdown(timeout=10)
                     # Check results
                     if has_output:
@@ -527,10 +561,7 @@ class TestROS2TopicEchoPub(unittest.TestCase):
                     filtered_rmw_implementation=get_rmw_implementation_identifier()
                 )
             ) as command:
-                # The future won't complete - we will hit the timeout
-                self.executor.spin_until_future_complete(
-                    rclpy.task.Future(), timeout_sec=5
-                )
+                self.spin_until_output(command, lambda output: '---' in output, timeout=5)
                 assert command.wait_for_output(functools.partial(
                     launch_testing.tools.expect_output, expected_lines=[
                         # The encapsulation header is CDR_LE (0x0001) followed by a 2-byte
@@ -574,10 +605,7 @@ class TestROS2TopicEchoPub(unittest.TestCase):
                     filtered_rmw_implementation=get_rmw_implementation_identifier()
                 )
             ) as command:
-                # The future won't complete - we will hit the timeout
-                self.executor.spin_until_future_complete(
-                    rclpy.task.Future(), timeout_sec=3
-                )
+                self.spin_until_output(command, lambda output: command.terminated, timeout=3)
                 assert command.wait_for_shutdown(timeout=5)
             assert launch_testing.tools.expect_output(
                 expected_lines=[
