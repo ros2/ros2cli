@@ -12,6 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import sys
+
+from rcl_interfaces.msg import ParameterDescriptor
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.parameter import PARAMETER_SEPARATOR_STRING
@@ -33,6 +36,9 @@ def main():
             node.declare_parameter('foo' + PARAMETER_SEPARATOR_STRING +
                                    'bar' + PARAMETER_SEPARATOR_STRING +
                                    'str_param', 'foobar')
+            if '--with-unset' in sys.argv:
+                node.declare_parameter(
+                    'unset_param', descriptor=ParameterDescriptor(dynamic_typing=True))
 
             rclpy.spin(node)
     except (KeyboardInterrupt, ExternalShutdownException):
