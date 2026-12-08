@@ -2,6 +2,15 @@
 Changelog for package ros2doctor
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+0.40.11 (2026-12-07)
+--------------------
+
+* Use RMW isolation in ``ros2doctor`` ``test_api`` (`#1389 <https://github.com/ros2/ros2cli/issues/1389>`_) (`#1394 <https://github.com/ros2/ros2cli/issues/1394>`_)
+* Add ``FASTDDS_DEFAULT_PROFILES_FILE`` to ``ros2doctor``'s environment variables (`#1380 <https://github.com/ros2/ros2cli/issues/1380>`_) (`#1388 <https://github.com/ros2/ros2cli/issues/1388>`_)
+* Fix wrong and missing ``rmw_connextdds`` environment variables in ``ros2doctor`` (`#1377 <https://github.com/ros2/ros2cli/issues/1377>`_) (`#1379 <https://github.com/ros2/ros2cli/issues/1379>`_)
+* Fix missing comma in ``ros2doctor``'s list of ROS environment variables (`#1371 <https://github.com/ros2/ros2cli/issues/1371>`_) (`#1376 <https://github.com/ros2/ros2cli/issues/1376>`_)
+* Contributors: Abderahmane BENALI, Christophe Bedard
+
 0.40.10 (2026-10-23)
 --------------------
 

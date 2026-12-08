@@ -2,6 +2,17 @@
 Changelog for package ros2topic
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+0.40.11 (2026-12-07)
+--------------------
+
+* Fix flaky ``ros2topic echo`` tests due to lost-message reports (`#1383 <https://github.com/ros2/ros2cli/issues/1383>`_) (`#1384 <https://github.com/ros2/ros2cli/issues/1384>`_)
+* Use ``EventsExecutor`` in ``ros2 topic hz`` (`#1365 <https://github.com/ros2/ros2cli/issues/1365>`_) (`#1367 <https://github.com/ros2/ros2cli/issues/1367>`_)
+* Add acceptable buffer backends option to ``ros2 topic hz`` (`#1355 <https://github.com/ros2/ros2cli/issues/1355>`_) (`#1363 <https://github.com/ros2/ros2cli/issues/1363>`_)
+* Fix ``ros2 topic hz`` crash when a topic type cannot be resolved (`#1360 <https://github.com/ros2/ros2cli/issues/1360>`_) (`#1361 <https://github.com/ros2/ros2cli/issues/1361>`_)
+* Accept CDR encapsulation padding bits in ``test_echo_raw`` (`#1353 <https://github.com/ros2/ros2cli/issues/1353>`_) (`#1354 <https://github.com/ros2/ros2cli/issues/1354>`_)
+* Fix typo in subscriber timeout message (`#1347 <https://github.com/ros2/ros2cli/issues/1347>`_) (`#1348 <https://github.com/ros2/ros2cli/issues/1348>`_)
+* Contributors: Alejandro Hernández Cordero, Ayman El Balaa, CY Chen, Christophe Bedard, Maurice Alexander Purnawan, Michael Carroll, Miguel Company, Viviyan Prince P
+
 0.40.10 (2026-10-23)
 --------------------
 * Fixes `#1306 <https://github.com/ros2/ros2cli//issues/1306>`_ (`#1317 <https://github.com/ros2/ros2cli//issues/1317>`_) (`#1327 <https://github.com/ros2/ros2cli//issues/1327>`_)

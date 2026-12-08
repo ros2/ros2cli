@@ -2,6 +2,9 @@
 Changelog for package ros2multicast
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+0.40.11 (2026-12-07)
+--------------------
+
 0.40.10 (2026-10-23)
 --------------------
 * Skip multicast tests where sending is known to be broken on Windows (`#1333 <https://github.com/ros2/ros2cli//issues/1333>`_) (`#1334 <https://github.com/ros2/ros2cli//issues/1334>`_)

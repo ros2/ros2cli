@@ -2,6 +2,9 @@
 Changelog for package ros2cli
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+0.40.11 (2026-12-07)
+--------------------
+
 0.40.10 (2026-10-23)
 --------------------
 * Accept loopback clients in LocalXMLRPCServer (`#1241 <https://github.com/ros2/ros2cli//issues/1241>`_) (`#1338 <https://github.com/ros2/ros2cli//issues/1338>`_)
