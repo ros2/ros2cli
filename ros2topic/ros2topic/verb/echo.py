@@ -12,9 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import array
 import re
 from typing import Optional
 from typing import TypeVar
+
+import numpy
 
 import rclpy
 from rclpy.event_handler import SubscriptionEventCallbacks
@@ -98,7 +101,7 @@ class EchoVerb(VerbExtension):
             '--no-str', action='store_true', help="Don't print string fields of messages")
         parser.add_argument(
             '--flow-style', action='store_true',
-            help='Print collections in the block style (not available with csv format)')
+            help='Print collections in the flow style (not available with csv format)')
         parser.add_argument(
             '--no-lost-messages', action='store_true', help="Don't report when a message is lost")
         parser.add_argument(
@@ -263,9 +266,7 @@ class EchoVerb(VerbExtension):
 
         # Evaluate the current msg against the supplied expression
         if self.filter_fn is not None:
-            for submsg in submsgs:
-                if not self.filter_fn(submsg):
-                    submsgs.remove(submsg)
+            submsgs = [submsg for submsg in submsgs if self.filter_fn(submsg)]
             if not submsgs:
                 return
 
@@ -288,6 +289,9 @@ class EchoVerb(VerbExtension):
                     print(info)
                     print('---Message data:---')
                 line_end = '\n' + line_end
+                if isinstance(submsg, (array.array, numpy.ndarray)):
+                    # print arrays as lists, not as their Python representation
+                    submsg = submsg.tolist()
                 print(submsg, end=line_end)
                 continue
 
@@ -298,7 +302,11 @@ class EchoVerb(VerbExtension):
                     no_arr=self.no_arr,
                     no_str=self.no_str)
                 if self.include_message_info:
-                    to_print = f'{",".join(str(x) for x in info.values())},{to_print}'
+                    info_fields = (
+                        'source_timestamp', 'received_timestamp',
+                        'publication_sequence_number', 'reception_sequence_number')
+                    info_csv = ','.join(str(info[field]) for field in info_fields)
+                    to_print = f'{info_csv},{to_print}'
                 print(to_print)
                 continue
             # yaml
