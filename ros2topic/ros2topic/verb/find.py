@@ -28,7 +28,7 @@ class FindVerb(VerbExtension):
 
         arg = parser.add_argument(
             'topic_type',
-            help="Name of the ROS topic type to filter for (e.g. 'std_msg/msg/String')")
+            help="Name of the ROS topic type to filter for (e.g. 'std_msgs/msg/String')")
         arg.completer = message_type_completer
         parser.add_argument(
             '-c', '--count-topics', '--count', action='store_true',
