@@ -73,11 +73,13 @@ class DelayVerb(VerbExtension):
             help='Topic name to calculate the delay for')
         arg.completer = TopicNameCompleter(
             include_hidden_topics_key='include_hidden_topics')
-        add_qos_arguments(parser, 'subscribe', 'sensor_data')
+        add_qos_arguments(
+            parser, 'subscribe', 'sensor_data',
+            ' / compatible profile with running endpoints')
         parser.add_argument(
             '--window', '-w', dest='window_size', type=positive_int, default=DEFAULT_WINDOW_SIZE,
-            help='window size, in # of messages, for calculating rate, '
-                 'string to (default: %d)' % DEFAULT_WINDOW_SIZE)
+            help='window size, in # of messages, for calculating the delay '
+                 '(default: %d)' % DEFAULT_WINDOW_SIZE)
         parser.add_argument(
             '--precision', type=precision_int, default=DEFAULT_PRECISION,
             help='number of decimal places for average, minimum, and maximum delay, '
