@@ -154,6 +154,10 @@ def serve(server: LocalXMLRPCServer, *, timeout: float = 2 * 60 * 60):
             shutdown = True
         server.register_function(shutdown_handler, 'system.shutdown')
 
+        # let clients check that they use the same RMW implementation
+        server.register_function(
+            rclpy.get_rmw_implementation_identifier, 'system.rmw_implementation')
+
         daemon_logger.info(
             f'Serving XML-RPC on {get_xmlrpc_server_url(server.server_address)}')
         try:
