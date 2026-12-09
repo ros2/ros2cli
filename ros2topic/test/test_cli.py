@@ -241,6 +241,30 @@ class TestROS2TopicCLI(unittest.TestCase):
         )
 
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
+    def test_list_all_topics_command_option(self):
+        with self.launch_topic_command(
+            arguments=['--include-hidden-topics', 'list']
+        ) as topic_command:
+            assert topic_command.wait_for_shutdown(timeout=10)
+        assert topic_command.exit_code == launch_testing.asserts.EXIT_OK
+        assert launch_testing.tools.expect_output(
+            expected_lines=[
+                '/_hidden_chatter',
+                '/arrays',
+                '/bounded_sequences',
+                '/chatter',
+                '/chit_chatter',
+                '/cmd_vel',
+                '/defaults',
+                '/parameter_events',
+                '/rosout',
+                '/unbounded_sequences',
+            ],
+            text=topic_command.output,
+            strict=True
+        )
+
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
     def test_list_with_types(self):
         with self.launch_topic_command(arguments=['list', '-t']) as topic_command:
             assert topic_command.wait_for_shutdown(timeout=10)
