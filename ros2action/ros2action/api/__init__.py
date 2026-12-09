@@ -146,4 +146,5 @@ class ActionGoalPrototypeCompleter:
 
     def __call__(self, prefix, parsed_args, **kwargs):
         action = get_action(getattr(parsed_args, self.action_type_key))
-        return [message_to_yaml(action.Goal())]
+        yaml_snippet = "'" + message_to_yaml(action.Goal()) + "'"
+        return [yaml_snippet]
