@@ -15,6 +15,7 @@
 from argparse import ArgumentTypeError
 
 import signal
+import textwrap
 
 from action_msgs.msg import GoalStatus
 import rclpy
@@ -32,13 +33,13 @@ from rosidl_runtime_py.utilities import get_action
 import yaml
 
 
-def non_negative_int(string):
+def positive_int(string):
     try:
         value = int(string)
     except ValueError:
-        value = -1
-    if value < 0:
-        raise ArgumentTypeError('value must not be a negative integer')
+        value = 0
+    if value <= 0:
+        raise ArgumentTypeError('value must be a positive integer')
     return value
 
 
@@ -66,7 +67,7 @@ class SendGoalVerb(VerbExtension):
             '-f', '--feedback', action='store_true',
             help='Echo feedback messages for the goal')
         parser.add_argument(
-            '-t', '--timeout', metavar='N', type=non_negative_int, default=None,
+            '-t', '--timeout', metavar='N', type=positive_int, default=None,
             help=(
                 'Wait for N seconds until action server becomes available, '
                 'goal is sent, and result is received. '
@@ -104,8 +105,12 @@ def _goal_status_to_string(status):
         return 'UNKNOWN'
 
 
+def _indent(text, width):
+    return textwrap.indent(text, ' ' * width)
+
+
 def _feedback_callback(feedback):
-    print('Feedback:\n    {}'.format(message_to_yaml(feedback.feedback)))
+    print('Feedback:\n{}'.format(_indent(message_to_yaml(feedback.feedback), 4)))
 
 
 def send_goal(action_name, action_type, goal_values, feedback_callback, timeout=None):
@@ -118,7 +123,10 @@ def send_goal(action_name, action_type, goal_values, feedback_callback, timeout=
         except (AttributeError, ModuleNotFoundError, ValueError):
             raise RuntimeError('The passed action type is invalid')
 
-        goal_dict = yaml.safe_load(goal_values)
+        try:
+            goal_dict = yaml.safe_load(goal_values)
+        except yaml.YAMLError as e:
+            return 'The passed goal needs to be in YAML format: {}'.format(e)
 
         rclpy.init()
 
@@ -138,20 +146,18 @@ def send_goal(action_name, action_type, goal_values, feedback_callback, timeout=
 
         print('Waiting for an action server to become available...')
         if not action_client.wait_for_server(timeout_sec=timeout):
-            print(f'Action server is not available after waiting {timeout} seconds.')
-            return
+            return f'Action server is not available after waiting {timeout} seconds.'
 
         stamp_now = node.get_clock().now().to_msg()
         for field_setter in timestamp_fields:
             field_setter(stamp_now)
 
-        print('Sending goal:\n     {}'.format(message_to_yaml(goal)))
+        print('Sending goal:\n{}'.format(_indent(message_to_yaml(goal), 5)))
         goal_future = action_client.send_goal_async(goal, feedback_callback)
         rclpy.spin_until_future_complete(node, goal_future, timeout_sec=timeout)
 
         if not goal_future.done():
-            print(f'Timed out waiting for goal acceptance after {timeout} seconds.')
-            return
+            return f'Timed out waiting for goal acceptance after {timeout} seconds.'
 
         goal_handle = goal_future.result()
 
@@ -189,30 +195,24 @@ def send_goal(action_name, action_type, goal_values, feedback_callback, timeout=
                 'Exception while sending goal: {!r}'.format(goal_future.exception()))
 
         if not goal_handle.accepted:
-            print('Goal was rejected.')
             # no need to potentially cancel the goal anymore
             goal_handle = None
-            return
+            return 'Goal was rejected.'
 
         print('Goal accepted with ID: {}\n'.format(bytes(goal_handle.goal_id.uuid).hex()))
 
         result_future = goal_handle.get_result_async()
-        if timeout == 0:
-            # Not waiting for the result, just return immediately
-            rclpy.spin_until_future_complete(node, result_future, timeout_sec=0)
-        else:
-            elapsed_time = 0
-            while rclpy.ok() and not result_future.done():
-                # Spin until the result is available or timeout occurs
-                # To trigger the signal handler, it calls spin_until_future_complete with 1 second
-                elapsed_time += 1
-                rclpy.spin_until_future_complete(node, result_future, timeout_sec=1)
-                if timeout is not None and elapsed_time >= timeout:
-                    break
+        elapsed_time = 0
+        while rclpy.ok() and not result_future.done():
+            # Spin until the result is available or timeout occurs
+            # To trigger the signal handler, it calls spin_until_future_complete with 1 second
+            elapsed_time += 1
+            rclpy.spin_until_future_complete(node, result_future, timeout_sec=1)
+            if timeout is not None and elapsed_time >= timeout:
+                break
 
         if not result_future.done():
-            print(f'Timed out waiting for result after {timeout} seconds.')
-            return
+            return f'Timed out waiting for result after {timeout} seconds.'
 
         result = result_future.result()
 
@@ -223,7 +223,7 @@ def send_goal(action_name, action_type, goal_values, feedback_callback, timeout=
         # no need to potentially cancel the goal anymore
         goal_handle = None
 
-        print('Result:\n    {}'.format(message_to_yaml(result.result)))
+        print('Result:\n{}'.format(_indent(message_to_yaml(result.result), 4)))
         print('Goal finished with status: {}'.format(_goal_status_to_string(result.status)))
 
     finally:

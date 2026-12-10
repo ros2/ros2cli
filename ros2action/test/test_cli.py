@@ -16,6 +16,7 @@ import contextlib
 import os
 import re
 import sys
+import textwrap
 import unittest
 
 from launch import LaunchDescription
@@ -106,15 +107,15 @@ def get_fibonacci_send_goal_output(*, order=1, with_feedback=0):
         sequence.append(sequence[-1] + sequence[-2])
         if with_feedback > 0:
             output.append('Feedback:')
-            output.extend(('    ' + yaml.dump({
+            output.extend(textwrap.indent(yaml.dump({
                 'sequence': sequence
-            })).splitlines())
+            }), '    ').splitlines())
             output.append('')
             with_feedback -= 1
     output.append('Result:'),
-    output.extend(('    ' + yaml.dump({
+    output.extend(textwrap.indent(yaml.dump({
         'sequence': sequence
-    })).splitlines())
+    }), '    ').splitlines())
     output.append('')
     output.append('Goal finished with status: SUCCEEDED')
     return output
@@ -343,7 +344,7 @@ class TestROS2ActionCLI(unittest.TestCase):
             ],
         ) as action_command:
             assert action_command.wait_for_shutdown(timeout=10)
-        assert action_command.exit_code == launch_testing.asserts.EXIT_OK
+        assert action_command.exit_code != launch_testing.asserts.EXIT_OK
         assert launch_testing.tools.expect_output(
             expected_lines=[
                 'Waiting for an action server to become available...',
@@ -386,3 +387,30 @@ class TestROS2ActionCLI(unittest.TestCase):
             expected_lines=get_fibonacci_send_goal_output(order=5, with_feedback=1),
             text=action_command.output, strict=False
         )
+
+    def test_send_fibonacci_goal_invalid_yaml(self):
+        with self.launch_action_command(
+            arguments=[
+                'send_goal',
+                '/test/fibonacci',
+                'test_msgs/action/Fibonacci',
+                '{order: [}'
+            ],
+        ) as action_command:
+            assert action_command.wait_for_shutdown(timeout=10)
+        assert action_command.exit_code != launch_testing.asserts.EXIT_OK
+        assert 'The passed goal needs to be in YAML format' in action_command.output
+
+    def test_send_fibonacci_goal_zero_timeout(self):
+        with self.launch_action_command(
+            arguments=[
+                'send_goal',
+                '-t', '0',
+                '/test/fibonacci',
+                'test_msgs/action/Fibonacci',
+                '{order: 1}'
+            ],
+        ) as action_command:
+            assert action_command.wait_for_shutdown(timeout=10)
+        assert action_command.exit_code != launch_testing.asserts.EXIT_OK
+        assert 'value must be a positive integer' in action_command.output
