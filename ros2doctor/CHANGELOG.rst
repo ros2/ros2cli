@@ -2,6 +2,73 @@
 Changelog for package ros2doctor
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Use the daemon for endpoint counts in ros2doctor reports (`#1395 <https://github.com/ros2/ros2cli/issues/1395>`_)
+  The topic and service reports get their names through `NodeStrategy`,
+  which asks the daemon, but then count the endpoints with a new
+  `DirectNode`. That node only spins for 0.5 seconds before it is used,
+  so on a loaded machine it may not have finished discovery, and the
+  report lists the right names with counts of 0. The action report has
+  the same problem and can report no actions at all.
+  This makes `test_report` flaky. It failed with rmw_fastrtps_cpp in
+  https://ci.ros2.org/job/nightly_linux-aarch64_debug/3780/, with a
+  different section of the report empty on each invocation.
+  Use `NodeStrategy` for the counts too, in the topic check and in the
+  topic, service and action reports, so they come from the same graph
+  as the names. Without a running daemon, `NodeStrategy` still falls
+  back to a direct node.
+  Co-authored-by: Claude Fable 5.2 <noreply@anthropic.com>
+* Use RMW isolation in ros2doctor test_api (`#1389 <https://github.com/ros2/ros2cli/issues/1389>`_)
+* Remove deprecated FASTRTPS_DEFAULT_PROFILES_FILE from ros2doctor (`#1381 <https://github.com/ros2/ros2cli/issues/1381>`_)
+  `rmw_fastrtps` only reads it through a fallback deprecated in
+  https://github.com/ros2/rmw_fastrtps/pull/806 (Kilted), which is being
+  removed.
+* Add FASTDDS_DEFAULT_PROFILES_FILE to ros2doctor's environment variables (`#1380 <https://github.com/ros2/ros2cli/issues/1380>`_)
+  Fast DDS 3 renamed `FASTRTPS_DEFAULT_PROFILES_FILE` to
+  `FASTDDS_DEFAULT_PROFILES_FILE`, but only the old name was listed.
+  This should be backported to Lyrical, which also uses Fast DDS 3.
+* Update ros2doctor's rmw_connextdds environment variables for Rolling (`#1375 <https://github.com/ros2/ros2cli/issues/1375>`_)
+  `rmw_connextdds` no longer supports
+  `RMW_CONNEXT_USE_DEFAULT_PUBLISH_MODE`, which has been ignored since it
+  was deprecated in Lyrical, so there is no point in reporting it.
+  * Add `RMW_CONNEXT_DISCOVERY_TOPICS_PUBLISH_MODE`, from
+  https://github.com/ros2/rmw_connextdds/pull/240.
+  * Remove `RMW_CONNEXT_LEGACY_RMW_COMPATIBILITY_MODE`, which
+  `rmw_connextdds` stopped reading in
+  https://github.com/ros2/rmw_connextdds/pull/257.
+* Fix wrong and missing rmw_connextdds environment variables in ros2doctor (`#1377 <https://github.com/ros2/ros2cli/issues/1377>`_)
+  Some entries were derived from the names of `rmw_connextdds` macros
+  instead of the environment variables they define:
+  * Remove `RMW_CONNEXT_ENV_UDP_INTERFACE`: only `rmw_connextddsmicro`
+  reads `RMW_CONNEXT_UDP_INTERFACE`.
+  * Rename `RMW_CONNEXT_OLD_RMW_COMPATIBILITY_MODE` to
+  `RMW_CONNEXT_LEGACY_RMW_COMPATIBILITY_MODE`.
+  * Replace `RMW_CONNEXT_SECURITY_LOG\_*` with `ROS_SECURITY_LOG\_*`, and
+  move them to the ROS environment variables, since `rmw_fastrtps_cpp`
+  also reads them.
+  Also add `RMW_CONNEXT_USER_TOPICS_PUBLISH_MODE`, from
+  https://github.com/ros2/rmw_connextdds/pull/224.
+* Add trailing commas to ros2doctor's environment variable lists (`#1372 <https://github.com/ros2/ros2cli/issues/1372>`_)
+  Add a trailing comma after the last item of each list constant, so
+  that adding an item at the end does not require modifying the
+  previous line, which also makes it harder to miss a comma and
+  silently concatenate two items.
+* Fix missing comma in ros2doctor's list of ROS environment variables (`#1371 <https://github.com/ros2/ros2cli/issues/1371>`_)
+  `'ROS_TRACE_DIR'` was missing a trailing comma, so it was concatenated
+  with the next item into `'ROS_TRACE_DIRRMW_IMPLEMENTATION'`. As a
+  result, the environment report never included `ROS_TRACE_DIR` or
+  `RMW_IMPLEMENTATION`, even when they were set. This was introduced in
+  https://github.com/ros2/ros2cli/pull/1045. Also update the environment
+  report test, which expected `RMW_IMPLEMENTATION` to be missing from
+  the report even though it sets it.
+  Lyrical also has this issue.
+* Stop reporting RCUTILS_CONSOLE_STDOUT_LINE_BUFFERED in ros2doctor (`#1370 <https://github.com/ros2/ros2cli/issues/1370>`_)
+  `RCUTILS_CONSOLE_STDOUT_LINE_BUFFERED` has been ignored by `rcutils`
+  since https://github.com/ros2/rcutils/pull/196 (Foxy), so there is no
+  point in reporting it.
+* Contributors: Abderahmane BENALI, Chris Lalancette, Christophe Bedard
+
 0.42.2 (2026-11-03)
 -------------------
 

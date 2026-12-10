@@ -2,6 +2,18 @@
 Changelog for package ros2pkg
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Set buildtool_depend to cmake for 'ros2 pkg create --build-type cmake' (`#1359 <https://github.com/ros2/ros2cli/issues/1359>`_)
+  Fixes `#1358 <https://github.com/ros2/ros2cli/issues/1358>`_
+  Pure CMake packages should use
+  `<buildtool_depend>cmake</buildtool_depend>` so they get CMake. This
+  regressed in `#428 <https://github.com/ros2/ros2cli/issues/428>`_, which affects all active distros, all the way to
+  Humble.
+  Add a test for `--build-type cmake` and also check `<buildtool_depend>`
+  in the existing test for `--build-type ament_cmake`.
+* Contributors: Christophe Bedard
+
 0.42.2 (2026-11-03)
 -------------------
 

@@ -2,6 +2,9 @@
 Changelog for package ros2node
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+
 0.42.2 (2026-11-03)
 -------------------
 * Add color output utilities and tests (`#1248 <https://github.com/ros2/ros2cli//issues/1248>`_)
