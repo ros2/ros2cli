@@ -33,7 +33,7 @@ class InfoVerb(VerbExtension):
             '-v',
             action='store_true',
             help='Prints detailed information like the node name, node namespace, service type, '
-                 'service type hash, GUIDs, and QoS Profiless of the clients and servers to '
+                 'service type hash, GUIDs, and QoS profiles of the clients and servers to '
                  'this service')
         arg.completer = ServiceNameCompleter(
             include_hidden_services_key='include_hidden_services')
