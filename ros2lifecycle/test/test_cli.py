@@ -289,6 +289,22 @@ class TestROS2LifecycleCLI(unittest.TestCase):
         )
 
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
+    def test_list_all_lifecycle_nodes_include_hidden_nodes(self):
+        with self.launch_lifecycle_command(
+            arguments=['nodes', '--include-hidden-nodes']
+        ) as lifecycle_command:
+            assert lifecycle_command.wait_for_shutdown(timeout=20)
+        assert lifecycle_command.exit_code == launch_testing.asserts.EXIT_OK
+        assert launch_testing.tools.expect_output(
+            expected_lines=[
+                '/_hidden_test_lifecycle_node',
+                '/test_lifecycle_node'
+            ],
+            text=lifecycle_command.output,
+            strict=True
+        )
+
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
     def test_count_lifecycle_nodes(self):
         with self.launch_lifecycle_command(arguments=['nodes', '-c']) as lifecycle_command:
             assert lifecycle_command.wait_for_shutdown(timeout=20)

@@ -24,7 +24,7 @@ class NodesVerb(VerbExtension):
     def add_arguments(self, parser, cli_name):  # noqa: D102
         add_arguments(parser)
         parser.add_argument(
-            '-a', '--all', action='store_true',
+            '-a', '--all', '--include-hidden-nodes', action='store_true', dest='all',
             help='Display all nodes even hidden ones')
         parser.add_argument(
             '-c', '--count-nodes', '--count', action='store_true',
