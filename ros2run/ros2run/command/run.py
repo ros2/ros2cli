@@ -79,8 +79,7 @@ class RunCommand(CommandExtension):
                 executable_paths = get_executable_paths(
                     package_name=args.package_name)
             except PackageNotFound:
-                raise RuntimeError(
-                    f"Package '{args.package_name}' not found")
+                return f"Package '{args.package_name}' not found"
             if not executable_paths:
                 return (f'No executables found in package '
                         f"'{args.package_name}'")
@@ -98,13 +97,14 @@ class RunCommand(CommandExtension):
                 package_name=args.package_name,
                 executable_name=args.executable_name)
         except PackageNotFound:
-            raise RuntimeError(f"Package '{args.package_name}' not found")
+            return f"Package '{args.package_name}' not found"
         except MultipleExecutables as e:
             msg = 'Multiple executables found:'
             for p in e.paths:
                 msg += f'\n- {p}'
-            raise RuntimeError(msg)
+            return msg
         if path is None:
-            return 'No executable found'
+            return (f"Executable '{args.executable_name}' not found in package "
+                    f"'{args.package_name}'")
         prefix = shlex.split(args.prefix) if args.prefix is not None else None
         return run_executable(path=path, argv=args.argv, prefix=prefix)
