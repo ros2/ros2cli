@@ -15,6 +15,7 @@
 from ros2action.api import action_type_completer
 from ros2action.api import get_action_names_and_types
 from ros2action.verb import VerbExtension
+from ros2cli.node.strategy import add_arguments as add_strategy_node_arguments
 from ros2cli.node.strategy import NodeStrategy
 
 
@@ -22,6 +23,7 @@ class FindVerb(VerbExtension):
     """Find actions from type."""
 
     def add_arguments(self, parser, cli_name):
+        add_strategy_node_arguments(parser)
         arg = parser.add_argument(
             'action_type',
             help="Name of the ROS action type to find (e.g. 'test_msgs/action/Fibonacci')")

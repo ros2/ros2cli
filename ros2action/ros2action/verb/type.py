@@ -13,8 +13,10 @@
 # limitations under the License.
 
 from ros2action.api import action_name_completer
+from ros2action.api import get_absolute_action_name
 from ros2action.api import get_action_names_and_types
 from ros2action.verb import VerbExtension
+from ros2cli.node.strategy import add_arguments as add_strategy_node_arguments
 from ros2cli.node.strategy import NodeStrategy
 
 
@@ -22,6 +24,7 @@ class TypeVerb(VerbExtension):
     """Print a action's type."""
 
     def add_arguments(self, parser, cli_name):
+        add_strategy_node_arguments(parser)
         arg = parser.add_argument(
             'action_name',
             help="Name of the ROS action to get info (e.g. '/fibonacci')")
@@ -31,10 +34,11 @@ class TypeVerb(VerbExtension):
         with NodeStrategy(args) as node:
             action_names_and_types = get_action_names_and_types(node=node)
 
-        for (action_name, action_types) in action_names_and_types:
-            if args.action_name == action_name:
+        action_name = get_absolute_action_name(args.action_name)
+        for (name, action_types) in action_names_and_types:
+            if action_name == name:
                 for action_type in action_types:
                     print(action_type)
                 return 0
 
-        return 1
+        return f"Unknown action '{action_name}'"
