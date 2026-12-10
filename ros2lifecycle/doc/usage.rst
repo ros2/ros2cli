@@ -124,8 +124,15 @@ Common options
    For ``get``, ``list`` and ``set``: also consider the hidden nodes.
 
 ``--timeout N``
-   For ``get``, ``list`` and ``set``: how long to wait for the answer of the
-   node, in seconds (by default, wait forever).
+   For ``get``, ``list`` and ``set``: how long to wait for the services of
+   the node to be available and to answer, in seconds (by default, wait
+   forever).
+   A node that does not answer in time is reported:
+
+   .. code-block:: console
+
+      $ ros2 lifecycle get /lc_talker --timeout 2
+      Timed out waiting for get_state service (timeout: 2.0s)
 
 ``--no-daemon``, ``--spin-time SPIN_TIME``, ``-s``, ``--use-sim-time``
    The usual options to find the nodes (see the ``ros2cli``
