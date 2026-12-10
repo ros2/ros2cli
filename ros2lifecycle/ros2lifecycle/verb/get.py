@@ -51,7 +51,7 @@ class GetVerb(VerbExtension):
         node_name = get_absolute_node_name(args.node_name)
         if node_name:
             if node_name not in node_names:
-                return 'Node not found'
+                return f"Node '{node_name}' not found"
             nodes_to_query = [node_name]
         else:
             nodes_to_query = sorted(node_names)

@@ -114,8 +114,8 @@ Trigger a transition, by label or by ID:
       - shutdown [7]
 
 When the callback of the transition fails in the node, ``set`` prints
-``Transitioning failed`` on the standard error and the node stays in its
-state.
+``Transitioning failed`` on the standard error and exits with 1, and the
+node stays in its state.
 
 Common options
 --------------
@@ -136,4 +136,4 @@ An unknown node is reported as an error:
 .. code-block:: console
 
    $ ros2 lifecycle get /nope
-   Node not found
+   Node '/nope' not found

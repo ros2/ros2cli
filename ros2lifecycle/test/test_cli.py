@@ -245,7 +245,7 @@ class TestROS2LifecycleCLI(unittest.TestCase):
             assert lifecycle_command.wait_for_shutdown(timeout=20)
         assert lifecycle_command.exit_code == 1
         assert launch_testing.tools.expect_output(
-            expected_lines=['Node not found'],
+            expected_lines=["Node '/_hidden_test_lifecycle_node' not found"],
             text=lifecycle_command.output,
             strict=True
         )
@@ -332,7 +332,7 @@ class TestROS2LifecycleCLI(unittest.TestCase):
             assert lifecycle_command.wait_for_shutdown(timeout=20)
         assert lifecycle_command.exit_code == 1
         assert launch_testing.tools.expect_output(
-            expected_lines=['Node not found'],
+            expected_lines=["Node '/nonexistent_test_lifecycle_node' not found"],
             text=lifecycle_command.stderr,
             strict=True
         )
@@ -346,7 +346,7 @@ class TestROS2LifecycleCLI(unittest.TestCase):
             assert lifecycle_command.wait_for_shutdown(timeout=20)
         assert lifecycle_command.exit_code == 1
         assert launch_testing.tools.expect_output(
-            expected_lines=['Node not found'],
+            expected_lines=["Node '/_hidden_test_lifecycle_node' not found"],
             text=lifecycle_command.stderr,
             strict=True
         )
@@ -360,7 +360,7 @@ class TestROS2LifecycleCLI(unittest.TestCase):
             assert lifecycle_command.wait_for_shutdown(timeout=20)
         assert lifecycle_command.exit_code == 1
         assert launch_testing.tools.expect_output(
-            expected_lines=['Node not found'],
+            expected_lines=["Node '/nonexistent_test_lifecycle_node' not found"],
             text=lifecycle_command.output,
             strict=True
         )
@@ -373,7 +373,7 @@ class TestROS2LifecycleCLI(unittest.TestCase):
             assert lifecycle_command.wait_for_shutdown(timeout=20)
         assert lifecycle_command.exit_code == 1
         assert launch_testing.tools.expect_output(
-            expected_lines=['Node not found'],
+            expected_lines=["Node '/_hidden_test_lifecycle_node' not found"],
             text=lifecycle_command.output,
             strict=False
         )
