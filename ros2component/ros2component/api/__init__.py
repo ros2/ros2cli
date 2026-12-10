@@ -37,6 +37,11 @@ from ros2pkg.api import PackageNotFound
 COMPONENTS_RESOURCE_TYPE = 'rclcpp_components'
 
 
+def _capitalize_first(text):
+    # str.capitalize() would also lowercase the rest of the text
+    return text[:1].upper() + text[1:]
+
+
 def get_package_names_with_component_types():
     """Get the names of all packages that register component types in the ament index."""
     return list(get_resources(COMPONENTS_RESOURCE_TYPE).keys())
@@ -263,7 +268,8 @@ def load_component_into_container(
                 f'{remote_container_node_name!r} container (timeout: {timeout}s)')
         response = future.result()
         if not response.success:
-            raise RuntimeError('Failed to load component: ' + response.error_message.capitalize())
+            raise RuntimeError(
+                'Failed to load component: ' + _capitalize_first(response.error_message))
         return response.unique_id, response.full_node_name
     finally:
         node.destroy_client(load_node_client)

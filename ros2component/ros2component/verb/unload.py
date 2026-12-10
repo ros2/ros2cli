@@ -56,7 +56,7 @@ class UnloadVerb(VerbExtension):
             ):
                 if error:
                     return "Failed to unload component {} from '{}' container node\n    {}".format(
-                        uid, args.container_node_name, reason.capitalize()
+                        uid, args.container_node_name, reason[:1].upper() + reason[1:]
                     )
                 if not args.quiet:
                     print("Unloaded component {} from '{}' container node".format(
