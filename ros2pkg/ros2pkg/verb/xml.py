@@ -14,6 +14,7 @@
 
 # flake8: noqa: A005
 
+import copy
 import os
 
 import xml.etree.ElementTree as ET
@@ -24,7 +25,7 @@ from ros2pkg.api import package_name_completer
 from ros2pkg.verb import VerbExtension
 
 
-PACKAGE_NOT_FOUND = 'Package not found'
+PACKAGE_NOT_FOUND = "Package '{}' not found"
 PACKAGE_XML_NOT_FOUND = 'Package XML manifest not found'
 PACKAGE_XML_TAG_NOT_FOUND = 'XML tag not found'
 
@@ -45,7 +46,7 @@ class XmlVerb(VerbExtension):
         try:
             package_share_dir = get_package_share_directory(args.package_name)
         except PackageNotFoundError:
-            return PACKAGE_NOT_FOUND
+            return PACKAGE_NOT_FOUND.format(args.package_name)
 
         package_xml = os.path.join(package_share_dir, 'package.xml')
         if not os.path.isfile(package_xml):
@@ -61,4 +62,11 @@ class XmlVerb(VerbExtension):
             return PACKAGE_XML_TAG_NOT_FOUND
 
         for element in elements:
-            print(element.text)
+            if len(element):
+                # print the tags contained in the element
+                element = copy.deepcopy(element)
+                element.tail = None
+                ET.indent(element)
+                print(ET.tostring(element, encoding='unicode'))
+            else:
+                print((element.text or '').strip())
