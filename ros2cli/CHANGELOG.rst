@@ -2,6 +2,27 @@
 Changelog for package ros2cli
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+0.43.0 (2026-12-09)
+-------------------
+* Don't parse pytest's arguments in test_default_arguments (`#1399 <https://github.com/ros2/ros2cli/issues/1399>`_)
+  parse_args() with no arguments parses sys.argv, which is pytest's
+  command line, so the test failed whenever pytest was given any
+  arguments.  Pass an empty list as the other tests in the file do.
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Look up the ros2cli entry points only once per command level (`#1364 <https://github.com/ros2/ros2cli/issues/1364>`_)
+  add_subparsers_on_demand() called get_entry_points() to find the names
+  of the commands or verbs, and then load_entry_points() called it again
+  to load the selected one.  Each call scans the metadata of every
+  installed distribution, which takes about 20 ms in a full workspace.
+  This doesn't seem like much, but it happens for every ros2
+  command invocation, so it adds up.
+  Pass the entry points that were already looked up through
+  get_command_extensions() and instantiate_extensions() to
+  load_entry_points(), so each level of the command line is only scanned
+  once.
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Contributors: Chris Lalancette
+
 0.42.2 (2026-11-03)
 -------------------
 * Add color output utilities and tests (`#1248 <https://github.com/ros2/ros2cli//issues/1248>`_)
