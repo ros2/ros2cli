@@ -37,8 +37,8 @@ class GetVerb(VerbExtension):
         arg = parser.add_argument(
             'node_name', nargs='?',
             help='Name of the ROS node (optional). '
-                 'If only one argument is provided, it is treated as a parameter name '
-                 'to query across all nodes.')
+                 'If only one argument is provided and it is not the name of a running node, '
+                 'it is treated as a parameter name to query across all nodes.')
         arg.completer = NodeNameCompleter(
             include_hidden_nodes_key='include_hidden_nodes')
         parser.add_argument(
@@ -83,34 +83,27 @@ class GetVerb(VerbExtension):
                 args.node_name = selected_node
 
             # Now select parameter from the chosen node
-            with DirectNode(args) as node:
-                response = call_list_parameters(
-                    node=node, node_name=args.node_name)
+            error = self._select_parameter(args)
+            if error is not None:
+                return error
+            if not args.parameter_name:
+                return None
 
-                if response is None:
-                    return 'Unable to get parameters: service call timed out.'
-
-                if response.result() is None:
-                    return 'Unable to get parameters: service call failed.'
-
-                parameter_names = response.result().result.names
-
-                if not parameter_names:
-                    return 'No parameters available to select from.'
-
-                selected_param = interactive_select(
-                    parameter_names,
-                    prompt='Select parameter:')
-
-                if selected_param is None:
-                    return None
-
-                args.parameter_name = [selected_param]
-
-        # If only one argument provided, treat it as parameter name (query all nodes)
+        # If only one argument provided, it is either a node name (select the
+        # parameter interactively) or a parameter name (query all nodes)
         elif args.node_name is not None and not args.parameter_name:
-            args.parameter_name = [args.node_name]
-            args.node_name = None
+            with NodeStrategy(args) as node:
+                node_names = get_node_names(
+                    node=node, include_hidden_nodes=args.include_hidden_nodes)
+            if get_absolute_node_name(args.node_name) in [n.full_name for n in node_names]:
+                error = self._select_parameter(args)
+                if error is not None:
+                    return error
+                if not args.parameter_name:
+                    return 'No parameter selected'
+            else:
+                args.parameter_name = [args.node_name]
+                args.node_name = None
 
         # Determine which nodes to query
         if args.node_name:
@@ -239,3 +232,28 @@ class GetVerb(VerbExtension):
             # If we're in multi-node mode and found no parameters
             if not args.node_name and not found_any:
                 print(f"Parameter '{args.parameter_name[0]}' not set on any node")
+
+    def _select_parameter(self, args):
+        """Select interactively one parameter of ``args.node_name``."""
+        with DirectNode(args) as node:
+            response = call_list_parameters(
+                node=node, node_name=args.node_name)
+
+            if response is None:
+                return 'Unable to get parameters: service call timed out.'
+
+            if response.result() is None:
+                return 'Unable to get parameters: service call failed.'
+
+            parameter_names = response.result().result.names
+
+            if not parameter_names:
+                return 'No parameters available to select from.'
+
+            selected_param = interactive_select(
+                parameter_names,
+                prompt='Select parameter:')
+
+            if selected_param is not None:
+                args.parameter_name = [selected_param]
+        return None
