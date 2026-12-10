@@ -101,19 +101,33 @@ Signals and exit code
 ---------------------
 
 ``ros2 run`` forwards ``SIGINT`` and ``SIGTERM`` to the executable and
-prints a message when it receives one:
+prints a message on the standard error when it receives one:
 
 .. code-block:: console
 
    $ ros2 run demo_nodes_cpp talker
    [INFO] [1796939060.526051275] [talker]: Publishing: 'Hello World: 1'
-   ^C[ros2run]: Received signal:  Interrupt
+   ^C[ros2run]: Received signal: Interrupt
    [INFO] [1796939061.337955652] [rclcpp]: signal_handler(signum=2)
 
 ``ros2 run`` exits with the exit code of the executable.
-When it fails, a message is printed:
+When it fails, a message is printed on the standard error:
 
 .. code-block:: console
 
    $ ros2 run --prefix false demo_nodes_cpp talker
    [ros2run]: Process exited with failure 1
+
+When the executable is killed by a signal ``N``, ``ros2 run`` exits with
+``128 + N``, like a shell does.
+Here the talker is killed with ``pkill -KILL -x talker`` from another
+terminal:
+
+.. code-block:: console
+
+   $ ros2 run demo_nodes_cpp talker
+   [INFO] [1796942118.794136021] [talker]: Publishing: 'Hello World: 1'
+   [ros2run]: Killed
+
+   $ echo $?
+   137
