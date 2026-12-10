@@ -18,7 +18,7 @@ List the nodes that have a lifecycle:
    $ ros2 lifecycle nodes
    /lc_talker
 
-``-a``, ``--all``
+``-a``, ``--all``, ``--include-hidden-nodes``
    Also list the hidden nodes.
 
 ``-c``, ``--count-nodes``, ``--count``
