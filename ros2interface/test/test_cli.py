@@ -30,6 +30,8 @@ import launch_testing.tools
 import pytest
 
 from ros2interface.verb.show import InterfaceTextLine
+from rosidl_runtime_py import get_message_interfaces
+from rosidl_runtime_py import get_service_interfaces
 
 
 # Skip cli tests on Windows while they exhibit pathological behavior
@@ -201,6 +203,7 @@ class TestROS2InterfaceCLI(unittest.TestCase):
             strict=True
         )
         assert all(interface in output_lines for interface in some_interfaces)
+        assert output_lines == sorted(output_lines)
 
     def test_package_on_test_msgs_only_msgs(self):
         with self.launch_interface_command(
@@ -283,6 +286,16 @@ class TestROS2InterfaceCLI(unittest.TestCase):
         assert interface_command.exit_code == launch_testing.asserts.EXIT_OK
         output_lines = interface_command.output.splitlines()
         assert 'test_msgs' in output_lines
+
+    def test_packages_with_messages_and_services(self):
+        with self.launch_interface_command(
+            arguments=['packages', '-m', '-s']
+        ) as interface_command:
+            assert interface_command.wait_for_shutdown(timeout=2)
+        assert interface_command.exit_code == launch_testing.asserts.EXIT_OK
+        output_lines = interface_command.output.splitlines()
+        expected = set(get_message_interfaces()) | set(get_service_interfaces())
+        assert output_lines == sorted(expected)
 
     def test_show_message(self):
         with self.launch_interface_command(

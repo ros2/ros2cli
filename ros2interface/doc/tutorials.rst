@@ -68,10 +68,10 @@ provides:
 .. code-block:: console
 
    $ ros2 interface package -s turtlesim_msgs
+   turtlesim_msgs/srv/Kill
    turtlesim_msgs/srv/SetPen
    turtlesim_msgs/srv/Spawn
    turtlesim_msgs/srv/TeleportAbsolute
-   turtlesim_msgs/srv/Kill
    turtlesim_msgs/srv/TeleportRelative
 
 ``/spawn`` uses ``turtlesim_msgs/srv/Spawn``.

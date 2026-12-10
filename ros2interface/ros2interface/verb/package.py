@@ -62,5 +62,5 @@ class PackageVerb(VerbExtension):
         except LookupError as e:
             return str(e)
         for package_name in sorted(interfaces):
-            for interface_name in interfaces[package_name]:
+            for interface_name in sorted(interfaces[package_name]):
                 print(f'{package_name}/{interface_name}')
