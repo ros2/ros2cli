@@ -118,6 +118,7 @@ class SetVerb(VerbExtension):
                     if result.reason:
                         msg += ': ' + result.reason
                     print(msg, file=sys.stderr)
+                    return 1
             else:
                 response = call_set_parameters(
                     node=node, node_name=args.node_name, parameters=parameters,
@@ -125,6 +126,7 @@ class SetVerb(VerbExtension):
 
                 # output response
                 assert len(response.results) == len(parameters)
+                failed = False
                 for (param_name, _), result in zip(pairs, response.results):
                     if result.successful:
                         msg = 'Set parameter successful'
@@ -135,6 +137,7 @@ class SetVerb(VerbExtension):
                         else:
                             print(msg)
                     else:
+                        failed = True
                         msg = 'Setting parameter failed'
                         if result.reason:
                             msg += ': ' + result.reason
@@ -142,3 +145,5 @@ class SetVerb(VerbExtension):
                             print(f'{param_name}: {msg}', file=sys.stderr)
                         else:
                             print(msg, file=sys.stderr)
+                if failed:
+                    return 1
