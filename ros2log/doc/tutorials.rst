@@ -78,8 +78,9 @@ expression, here the messages of the talker with a count ending in 5:
    $ ros2 log watch --regex "World: [0-9]*5'"
    [1796945527.363205] [INFO] [talker] : Publishing: 'Hello World: 25'
 
-To save the messages to a file, disable the colors:
+To save the messages to a file, redirect the output; the levels are not
+colored when the output is not a terminal:
 
 .. code-block:: console
 
-   $ ros2 log watch --no-color > log.txt
+   $ ros2 log watch > log.txt

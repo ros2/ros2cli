@@ -16,6 +16,10 @@ import argparse
 from io import StringIO
 import sys
 import unittest
+from unittest.mock import MagicMock
+from unittest.mock import patch
+
+import pytest
 
 from rcl_interfaces.msg import Log
 import rclpy
@@ -32,6 +36,37 @@ def test_filter_alias():
 
     assert parser.parse_args(['--filter', 'my_pattern']).regex == 'my_pattern'
     assert parser.parse_args(['--regex', 'old_pattern']).regex == 'old_pattern'
+
+
+def test_level_is_case_insensitive():
+    """Test that --level accepts the levels in any case."""
+    parser = argparse.ArgumentParser()
+    WatchVerb().add_arguments(parser, 'ros2 log watch')
+
+    assert parser.parse_args(['--level', 'warn']).level == 'WARN'
+    assert parser.parse_args(['--log-level', 'Error']).level == 'ERROR'
+
+
+@pytest.mark.parametrize('isatty,no_color,expected', [
+    (True, False, True),
+    (True, True, False),
+    (False, False, False),
+])
+def test_color_only_on_terminal(isatty, no_color, expected):
+    """Test that colors are only enabled when the output is a terminal."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--debug', action='store_true')
+    WatchVerb().add_arguments(parser, 'ros2 log watch')
+    args = parser.parse_args(['--no-color'] if no_color else [])
+
+    with patch('ros2log.verb.watch.DirectNode', MagicMock()), \
+            patch('ros2log.verb.watch.choose_qos'), \
+            patch('ros2log.verb.watch.rclpy.spin'), \
+            patch('ros2log.verb.watch.LogWatcher') as log_watcher, \
+            patch('ros2log.verb.watch.sys.stdout') as stdout:
+        stdout.isatty.return_value = isatty
+        assert WatchVerb().main(args=args) == 0
+    assert log_watcher.call_args.kwargs['enable_color'] is expected
 
 
 class TestWatchVerb(unittest.TestCase):

@@ -71,7 +71,7 @@ class WatchVerb(VerbExtension):
     def add_arguments(self, parser, cli_name):
         parser.add_argument(
             '--level', '--log-level',
-            type=str,
+            type=str.upper,
             choices=LOG_LEVELS.keys(),
             help='Show only logs at or above the specified severity level')
         parser.add_argument(
@@ -87,7 +87,8 @@ class WatchVerb(VerbExtension):
             '--no-color',
             action='store_true',
             default=False,
-            help='Disable colorized output')
+            help='Disable colorized output (it is also disabled when the output '
+                 'is not a terminal)')
         parser.add_argument(
             '--no-timestamp',
             action='store_true',
@@ -114,7 +115,7 @@ class WatchVerb(VerbExtension):
                     level_filter=args.level,
                     logger_filter=args.logger,
                     regex_filter=args.regex,
-                    enable_color=not args.no_color,
+                    enable_color=not args.no_color and sys.stdout.isatty(),
                     show_timestamp=not args.no_timestamp,
                     show_function_detail=args.function_detail,
                     qos_profile=qos_profile,
@@ -216,18 +217,18 @@ class LogWatcher:
                     if self.debug:
                         print(
                             f'Content filter enabled: {filter_expression} with parameters '
-                            f'{expression_parameters}')
+                            f'{expression_parameters}', file=sys.stderr)
                 else:
                     if self.debug:
                         print(
                             'Content filtering not supported by RMW implementation. '
-                            'Falling back to client-side filtering.')
+                            'Falling back to client-side filtering.', file=sys.stderr)
             except Exception as ex:
                 # Content filtering may not be supported by the RMW implementation
                 if self.debug:
                     print(
                         f'Failed to set content filter: {ex}. '
-                        'Falling back to client-side filtering.')
+                        'Falling back to client-side filtering.', file=sys.stderr)
 
     def _log_callback(self, msg: Log):
         """Process log messages."""
