@@ -115,7 +115,7 @@ def get_target_node_names(
     }
 
     if absolute_node_name not in all_node_names:
-        return None, 'Node not found'
+        return None, f"Node '{absolute_node_name}' not found"
 
     if absolute_node_name not in logger_service_node_names:
         return None, format_logger_service_unavailable_error(absolute_node_name)
