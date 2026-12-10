@@ -266,3 +266,14 @@ goal:
       y: 0.0
       theta: 0.0
       name: ''
+
+Errors are reported for a malformed type, an unknown package or an unknown
+interface:
+
+.. code-block:: console
+
+   $ ros2 interface proto std_msgs/String
+   Invalid name 'std_msgs/String'. Expected three parts separated by '/'
+
+   $ ros2 interface proto std_msgs/msg/Nope
+   Interface 'msg/Nope' not found in package 'std_msgs'
