@@ -119,6 +119,23 @@ class TestROS2PkgCLI(unittest.TestCase):
             strict=True
         )
 
+    def test_create_package_destination_is_a_file(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            destination = os.path.join(tmpdir, 'a_file')
+            open(destination, 'w').close()
+            with self.launch_pkg_command(
+                arguments=[
+                    'create', 'a_package',
+                    '--destination-directory', destination,
+                    '--maintainer-name', 'Jane Doe',
+                    '--maintainer-email', 'jane@example.com',
+                ]
+            ) as pkg_command:
+                assert pkg_command.wait_for_shutdown(timeout=5)
+            assert pkg_command.exit_code == 1
+            assert 'Unable to create the package:' in pkg_command.output
+            assert 'Traceback' not in pkg_command.output
+
     def test_create_package_ament_cmake(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             with self.launch_pkg_command(
