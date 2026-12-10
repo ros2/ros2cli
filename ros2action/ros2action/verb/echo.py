@@ -56,7 +56,7 @@ class ActionInterfaces(Enum):
 
 
 class EchoVerb(VerbExtension):
-    """Echo a action."""
+    """Echo an action."""
 
     # Custom representer for getting clean YAML output that preserves the order in an OrderedDict.
     # Inspired by: http://stackoverflow.com/a/16782282/7169408
@@ -84,8 +84,8 @@ class EchoVerb(VerbExtension):
         arg.completer = action_type_completer
         parser.add_argument(
             '--interfaces', '-i', type=str, metavar='interfaces_name_list',
-            help='Specify a action interfaces list are output. "|" is used as a delimiter for '
-                 'multiple action interfaces. Action interfaces include "GOAL_SERVICE", '
+            help='Action interfaces to output, separated by "|". '
+                 'Action interfaces include "GOAL_SERVICE", '
                  '"CANCEL_SERVICE", "RESULT_SERVICE", "FEEDBACK_TOPIC" and "STATUS_TOPIC". '
                  'If this option is not set, output messages from all interfaces of the action.')
         parser.add_argument(
@@ -108,7 +108,7 @@ class EchoVerb(VerbExtension):
             '--no-str', action='store_true', help="Don't print string fields of messages")
         parser.add_argument(
             '--flow-style', action='store_true',
-            help='Print collections in the block style (not available with csv format)')
+            help='Print collections in the flow style (not available with csv format)')
         add_qos_arguments(parser, 'action introspection', 'services_default')
 
     def main(self, *, args):
@@ -139,10 +139,10 @@ class EchoVerb(VerbExtension):
             try:
                 action_module = get_action(args.action_type)
             except (AttributeError, ModuleNotFoundError, ValueError):
-                raise RuntimeError(f"The service type '{args.action_type}' is invalid")
+                raise RuntimeError(f"The action type '{args.action_type}' is invalid")
 
         if action_module is None:
-            raise RuntimeError(f"Could not load the action type for '{args.action_type}'")
+            raise RuntimeError(f"Could not load the action type for '{args.action_name}'")
 
         self.csv = args.csv
         self.truncate_length = args.truncate_length if not args.full_length else None
@@ -298,5 +298,4 @@ class EchoVerb(VerbExtension):
         try:
             self.output_msg_queue.put(to_print, timeout=0.5)
         except queue.Full:
-            print('Output message is full! Please increase the queue size of output message by '
-                  '"--queue_size"')
+            print('Output message queue is full, dropping message', file=sys.stderr)
