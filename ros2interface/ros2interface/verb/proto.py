@@ -15,6 +15,7 @@
 from ros2interface.api import interface_to_yaml
 from ros2interface.api import type_completer
 from ros2interface.verb import VerbExtension
+from rosidl_runtime_py import get_interfaces
 
 
 class ProtoVerb(VerbExtension):
@@ -27,9 +28,22 @@ class ProtoVerb(VerbExtension):
         arg.completer = type_completer
         parser.add_argument(
             '--no-quotes', action='store_true',
-            help='if true output has no outer quotes.')
+            help='Print the prototype without the outer quotes')
 
     def main(self, *, args):
+        parts = args.type.split('/')
+        if len(parts) != 3:
+            return f"Invalid name '{args.type}'. Expected three parts separated by '/'"
+        package_name, interface_kind, interface_name = parts
+        try:
+            interfaces = get_interfaces([package_name])
+        except LookupError as e:
+            return str(e)
+        if f'{interface_kind}/{interface_name}' not in interfaces[package_name]:
+            return (
+                f"Interface '{interface_kind}/{interface_name}' "
+                f"not found in package '{package_name}'")
+
         yaml = interface_to_yaml(args.type)
 
         if args.no_quotes is True:
