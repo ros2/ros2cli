@@ -13,6 +13,12 @@
 # limitations under the License.
 
 
+import os
+import signal
+
+import pytest
+
+
 def test_executable_name_completer():
     from unittest.mock import Mock, patch
     from ros2pkg.api import PackageNotFound
@@ -43,3 +49,32 @@ def test_executable_name_completer():
         mock_get_paths.return_value = []
         result = completer(prefix='', parsed_args=parsed_args)
         assert result == []
+
+
+@pytest.mark.skipif(os.name != 'posix', reason='uses /bin/sh')
+def test_run_executable_exit_code(capsys):
+    from ros2run.api import run_executable
+
+    assert run_executable(path='/bin/sh', argv=['-c', 'exit 0']) == 0
+    assert run_executable(path='/bin/sh', argv=['-c', 'exit 3']) == 3
+    captured = capsys.readouterr()
+    assert captured.out == ''
+    assert captured.err == '[ros2run]: Process exited with failure 3\n'
+
+
+@pytest.mark.skipif(os.name != 'posix', reason='uses /bin/sh')
+def test_run_executable_terminated_by_signal(capsys):
+    from ros2run.api import run_executable
+
+    assert run_executable(path='/bin/sh', argv=['-c', 'kill -KILL $$']) == 128 + signal.SIGKILL
+    captured = capsys.readouterr()
+    assert captured.out == ''
+    assert captured.err == f'[ros2run]: {signal.strsignal(signal.SIGKILL)}\n'
+
+
+@pytest.mark.skipif(os.name != 'posix', reason='uses /bin/sh')
+def test_run_executable_prefix():
+    from ros2run.api import run_executable
+
+    assert run_executable(
+        path='/bin/sh', argv=['-c', 'test "$FOO" = bar'], prefix=['env', 'FOO=bar']) == 0
