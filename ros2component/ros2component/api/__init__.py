@@ -303,6 +303,18 @@ def unload_component_from_container(
         node.destroy_client(unload_node_client)
 
 
+def get_absolute_container_node_name(container_node_name):
+    """
+    Get the absolute name of a container node.
+
+    :param container_node_name: name of the container node, with or without the leading '/'
+    :return: the name of the container node with the leading '/'
+    """
+    if not container_node_name.startswith('/'):
+        return '/' + container_node_name
+    return container_node_name
+
+
 def find_container_node_names(*, node, node_names):
     """
     Identify container nodes from a list of node names.

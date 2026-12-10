@@ -62,6 +62,7 @@ How it works
 Names
 -----
 
-Container names are given with the leading ``/`` (``/ComponentManager``).
+Container names can be given with or without the leading ``/``
+(``ComponentManager`` is the same as ``/ComponentManager``).
 Component types are written ``<namespace>::<class>``, as listed by
 ``ros2 component types``, for example ``composition::Talker``.

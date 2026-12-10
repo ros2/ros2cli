@@ -17,6 +17,7 @@ from ros2cli.node.strategy import NodeStrategy
 
 from ros2component.api import container_node_name_completer
 from ros2component.api import find_container_node_names
+from ros2component.api import get_absolute_container_node_name
 from ros2component.api import get_components_in_container
 from ros2component.api import get_components_in_containers
 from ros2component.verb import VerbExtension
@@ -42,6 +43,9 @@ class ListVerb(VerbExtension):
                  '(default: %(default)s)')
 
     def main(self, *, args):
+        if args.container_node_name is not None:
+            args.container_node_name = get_absolute_container_node_name(
+                args.container_node_name)
         with NodeStrategy(args) as node:
             container_node_names = find_container_node_names(
                 node=node, node_names=get_node_names(node=node)
