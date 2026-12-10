@@ -243,11 +243,11 @@ class TestROS2LifecycleCLI(unittest.TestCase):
             arguments=['list', '_hidden_test_lifecycle_node', '-a']
         ) as lifecycle_command:
             assert lifecycle_command.wait_for_shutdown(timeout=20)
-        assert lifecycle_command.exit_code == 1
+        assert lifecycle_command.exit_code == launch_testing.asserts.EXIT_OK
         assert launch_testing.tools.expect_output(
-            expected_lines=['Node not found'],
+            expected_lines=ALL_LIFECYCLE_NODE_TRANSITIONS,
             text=lifecycle_command.output,
-            strict=True
+            strict=False
         )
 
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
@@ -341,14 +341,14 @@ class TestROS2LifecycleCLI(unittest.TestCase):
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
     def test_set_hidden_lifecycle_node_transition(self):
         with self.launch_lifecycle_command(
-            arguments=['set', '/_hidden_test_lifecycle_node', 'configure']
+            arguments=['set', '/_hidden_test_lifecycle_node', 'noop']
         ) as lifecycle_command:
             assert lifecycle_command.wait_for_shutdown(timeout=20)
         assert lifecycle_command.exit_code == 1
         assert launch_testing.tools.expect_output(
-            expected_lines=['Node not found'],
+            expected_lines=['Unknown transition requested, available ones are:'],
             text=lifecycle_command.stderr,
-            strict=True
+            strict=False
         )
         assert not lifecycle_command.stdout
 
@@ -371,9 +371,9 @@ class TestROS2LifecycleCLI(unittest.TestCase):
             arguments=['get', '/_hidden_test_lifecycle_node']
         ) as lifecycle_command:
             assert lifecycle_command.wait_for_shutdown(timeout=20)
-        assert lifecycle_command.exit_code == 1
+        assert lifecycle_command.exit_code == launch_testing.asserts.EXIT_OK
         assert launch_testing.tools.expect_output(
-            expected_lines=['Node not found'],
+            expected_lines=['unconfigured [1]'],
             text=lifecycle_command.output,
             strict=False
         )
@@ -388,6 +388,14 @@ class TestROS2LifecycleCLI(unittest.TestCase):
             text=lifecycle_command.output,
             strict=False
         )
+
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
+    def test_get_all_lifecycle_node_states_without_hidden_flag(self):
+        with self.launch_lifecycle_command(arguments=['get']) as lifecycle_command:
+            assert lifecycle_command.wait_for_shutdown(timeout=20)
+        assert lifecycle_command.exit_code == launch_testing.asserts.EXIT_OK
+        assert '/test_lifecycle_node: ' in lifecycle_command.output
+        assert '_hidden_test_lifecycle_node' not in lifecycle_command.output
 
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
     def test_get_lifecycle_node_state(self):
