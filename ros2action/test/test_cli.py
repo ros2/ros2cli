@@ -13,8 +13,10 @@
 # limitations under the License.
 
 import contextlib
+import functools
 import os
 import re
+import signal
 import sys
 import unittest
 
@@ -24,6 +26,8 @@ from launch.actions import RegisterEventHandler
 from launch.actions import ResetEnvironment
 from launch.actions import SetEnvironmentVariable
 from launch.event_handlers import OnShutdown
+from launch.events import matches_action
+from launch.events.process import SignalProcess
 
 import launch_testing
 import launch_testing.actions
@@ -147,8 +151,12 @@ class TestROS2ActionCLI(unittest.TestCase):
                     filtered_rmw_implementation=rmw_implementation
                 )
             ) as action_command:
+                action_command.action = action_command_action
                 yield action_command
         cls.launch_action_command = launch_action_command
+        cls.launch_service = launch_service
+        cls.proc_info = proc_info
+        cls.proc_output = proc_output
 
     def test_info_on_nonexistent_action(self):
         with self.launch_action_command(arguments=['info', '/not_an_action']) as action_command:
@@ -386,3 +394,39 @@ class TestROS2ActionCLI(unittest.TestCase):
             expected_lines=get_fibonacci_send_goal_output(order=5, with_feedback=1),
             text=action_command.output, strict=False
         )
+
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
+    def test_send_fibonacci_goal_cancel_on_sigint(self):
+        slow_server_action = ExecuteProcess(
+            cmd=[sys.executable, os.path.join(
+                os.path.dirname(__file__), 'fixtures', 'slow_fibonacci_action_server.py')],
+            name='slow-fibonacci-action-server')
+        with launch_testing.tools.launch_process(
+            self.launch_service, slow_server_action, self.proc_info, self.proc_output
+        ), self.launch_action_command(
+            arguments=[
+                'send_goal',
+                '/test/slow_fibonacci',
+                'test_msgs/action/Fibonacci',
+                '{order: 20}'
+            ],
+        ) as action_command:
+            assert action_command.wait_for_output(
+                functools.partial(
+                    launch_testing.tools.expect_output,
+                    expected_lines=[re.compile('Goal accepted with ID: [a-f0-9]+')],
+                    strict=False
+                ), timeout=10)
+            self.launch_service.emit_event(SignalProcess(
+                signal_number=signal.SIGINT,
+                process_matcher=matches_action(action_command.action)))
+            assert action_command.wait_for_shutdown(timeout=10)
+        assert action_command.exit_code == launch_testing.asserts.EXIT_OK
+        assert launch_testing.tools.expect_output(
+            expected_lines=[
+                'Canceling goal...',
+                'Goal canceled.',
+            ],
+            text=action_command.output, strict=False
+        )
+        assert 'Goal finished with status: CANCELED' in action_command.output
