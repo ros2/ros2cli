@@ -195,6 +195,13 @@ def test_get_publisher_names_and_types_by_node(daemon_node):
     assert [TEST_TOPIC_NAME, [TEST_TOPIC_TYPE]] in topic_names_and_types
 
 
+def test_daemon_does_not_publish_on_rosout(daemon_node):
+    topic_names_and_types = daemon_node.get_publisher_names_and_types_by_node(
+        daemon_node.get_name(), daemon_node.get_namespace()
+    )
+    assert '/rosout' not in [name for name, _ in topic_names_and_types]
+
+
 def test_get_subscriber_names_and_types_by_node(daemon_node):
     topic_names_and_types = daemon_node.get_subscriber_names_and_types_by_node(
         TEST_NODE_NAME, TEST_NODE_NAMESPACE
