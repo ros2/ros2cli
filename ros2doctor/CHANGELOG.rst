@@ -2,8 +2,8 @@
 Changelog for package ros2doctor
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.43.0 (2026-12-09)
+-------------------
 * Use the daemon for endpoint counts in ros2doctor reports (`#1395 <https://github.com/ros2/ros2cli/issues/1395>`_)
   The topic and service reports get their names through `NodeStrategy`,
   which asks the daemon, but then count the endpoints with a new

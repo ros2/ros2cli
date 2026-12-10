@@ -2,8 +2,8 @@
 Changelog for package ros2cli
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.43.0 (2026-12-09)
+-------------------
 * Don't parse pytest's arguments in test_default_arguments (`#1399 <https://github.com/ros2/ros2cli/issues/1399>`_)
   parse_args() with no arguments parses sys.argv, which is pytest's
   command line, so the test failed whenever pytest was given any

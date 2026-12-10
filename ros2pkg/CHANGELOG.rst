@@ -2,8 +2,8 @@
 Changelog for package ros2pkg
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.43.0 (2026-12-09)
+-------------------
 * Set buildtool_depend to cmake for 'ros2 pkg create --build-type cmake' (`#1359 <https://github.com/ros2/ros2cli/issues/1359>`_)
   Fixes `#1358 <https://github.com/ros2/ros2cli/issues/1358>`_
   Pure CMake packages should use

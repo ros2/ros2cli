@@ -2,8 +2,8 @@
 Changelog for package ros2topic
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.43.0 (2026-12-09)
+-------------------
 * Make the ros2topic tests faster (`#1396 <https://github.com/ros2/ros2cli/issues/1396>`_)
   Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
 * Fix flaky ros2topic echo tests due to lost-message reports (`#1383 <https://github.com/ros2/ros2cli/issues/1383>`_)
