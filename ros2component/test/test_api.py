@@ -69,3 +69,11 @@ def test_component_type_name_completer():
         result = completer(prefix='', parsed_args=parsed_args)
         assert result == ['other_package::Comp']
         mock_get_types.assert_called_once_with(package_name='other_package')
+
+
+def test_get_absolute_container_node_name():
+    from ros2component.api import get_absolute_container_node_name
+
+    assert get_absolute_container_node_name('ComponentManager') == '/ComponentManager'
+    assert get_absolute_container_node_name('/ComponentManager') == '/ComponentManager'
+    assert get_absolute_container_node_name('ns/container') == '/ns/container'
