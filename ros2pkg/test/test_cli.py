@@ -96,7 +96,7 @@ class TestROS2PkgCLI(unittest.TestCase):
             assert pkg_command.wait_for_shutdown(timeout=2)
         assert pkg_command.exit_code == 1
         assert launch_testing.tools.expect_output(
-            expected_lines=['Package not found'],
+            expected_lines=["Package 'not_a_package' not found"],
             text=pkg_command.output,
             strict=True
         )
@@ -109,12 +109,31 @@ class TestROS2PkgCLI(unittest.TestCase):
         assert root.tag == 'package'
         assert root.find('name').text == 'ros2cli'
 
+    def test_xml_tag(self):
+        with self.launch_pkg_command(
+            arguments=['xml', 'ros2cli', '-t', 'description']
+        ) as pkg_command:
+            assert pkg_command.wait_for_shutdown(timeout=2)
+        assert pkg_command.exit_code == launch_testing.asserts.EXIT_OK
+        assert pkg_command.output.splitlines() == [
+            'Framework for ROS 2 command line tools.']
+
+    def test_xml_tag_with_children(self):
+        with self.launch_pkg_command(
+            arguments=['xml', 'ros2cli', '-t', 'export']
+        ) as pkg_command:
+            assert pkg_command.wait_for_shutdown(timeout=2)
+        assert pkg_command.exit_code == launch_testing.asserts.EXIT_OK
+        root = ET.XML(pkg_command.output)
+        assert root.tag == 'export'
+        assert root.find('build_type').text == 'ament_python'
+
     def test_not_a_package_xml(self):
         with self.launch_pkg_command(arguments=['xml', 'not_a_package']) as pkg_command:
             assert pkg_command.wait_for_shutdown(timeout=2)
         assert pkg_command.exit_code == 1
         assert launch_testing.tools.expect_output(
-            expected_lines=['Package not found'],
+            expected_lines=["Package 'not_a_package' not found"],
             text=pkg_command.output,
             strict=True
         )
