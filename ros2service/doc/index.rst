@@ -51,18 +51,14 @@ Hidden services
 Services with a name part starting with ``_`` (for example ``/_hidden_add``)
 are hidden.
 
-* ``list`` and ``find`` only show them with ``--include-hidden-services``
-  after the verb:
+* ``list``, ``find``, ``info`` and ``type`` only show them with
+  ``--include-hidden-services``.
+  For ``list`` and ``find`` the option can go before or after the verb; for
+  ``info`` and ``type`` it goes before the verb:
 
   .. code-block:: console
 
      $ ros2 service list --include-hidden-services
-
-* ``info`` and ``type`` only find them with ``--include-hidden-services``
-  before the verb:
-
-  .. code-block:: console
-
      $ ros2 service --include-hidden-services info /_hidden_add
 
 * ``call`` and ``echo`` work with hidden services without any option.
