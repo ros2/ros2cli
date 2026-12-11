@@ -265,6 +265,11 @@ Invalid values are rejected:
 .. code-block:: console
 
    $ ros2 doctor hello --group 10.0.0.1
-   usage: ros2 doctor hello [-h] [-t [TOPIC]] [-ep N] [-pp N] [--group GROUP]
+   usage: ros2 doctor hello [-h] [-t TOPIC] [-ep N] [-pp N] [--group GROUP]
                             [--port PORT] [--ttl TTL] [-1]
    ros2 doctor hello: error: argument --group: value must be an IPv4 multicast address
+
+   $ ros2 doctor hello --emit-period 0
+   usage: ros2 doctor hello [-h] [-t TOPIC] [-ep N] [-pp N] [--group GROUP]
+                            [--port PORT] [--ttl TTL] [-1]
+   ros2 doctor hello: error: argument -ep/--emit-period: value must be a positive float
