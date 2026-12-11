@@ -67,6 +67,9 @@ List the full names of the nodes, sorted:
       /listener
       /talker
 
+   The temporary node that ``ros2 node list`` creates when it does not use
+   the daemon is not listed.
+
 ``-c`` / ``--count-nodes``
    Only print the number of nodes.
 
