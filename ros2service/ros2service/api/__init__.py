@@ -15,6 +15,7 @@
 from rclpy.node import Node
 from rclpy.topic_or_service_is_hidden import topic_or_service_is_hidden
 from ros2cli.node.strategy import NodeStrategy
+from ros2cli.yaml_completion import quote_yaml_prototype
 from rosidl_runtime_py import get_service_interfaces
 from rosidl_runtime_py import message_to_yaml
 from rosidl_runtime_py.utilities import get_service
@@ -140,5 +141,5 @@ class ServicePrototypeCompleter:
 
     def __call__(self, prefix, parsed_args, **kwargs):
         service = get_service(getattr(parsed_args, self.service_type_key))
-        yaml_snippet = "'" + message_to_yaml(service.Request()) + "'"
+        yaml_snippet = quote_yaml_prototype(message_to_yaml(service.Request()))
         return [yaml_snippet]
