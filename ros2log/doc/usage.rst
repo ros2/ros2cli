@@ -109,7 +109,7 @@ services:
 .. code-block:: console
 
    $ ros2 log get /nope
-   Node not found
+   Node '/nope' not found
 
    $ ros2 log get /plain_talker
    Logger service not available for node '/plain_talker'.
