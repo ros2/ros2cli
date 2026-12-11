@@ -77,7 +77,8 @@ the group and port of domain 1.
 
 Stop the ROS nodes of domain 1 on both hosts first.
 Otherwise the first datagram that arrives is a discovery datagram of one of
-them, not the ``Hello World!`` sent by the tutorial.
+them, printed as bytes that start with ``b'RTPS``, not the ``Hello World!``
+sent by the tutorial.
 
 On robot2, wait for a datagram on that group and port:
 

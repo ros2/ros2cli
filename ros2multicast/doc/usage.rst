@@ -23,6 +23,13 @@ the text, and exits:
 
 The port in the output is the port the sender used, not the port of the
 group.
+A datagram that is not UTF-8 text, such as a discovery datagram of a ROS
+node, is printed as bytes:
+
+.. code-block:: console
+
+   Received from 192.168.1.10:41025: b'RTPS\x02\x05\x01\x10\x01\x10\xc2\xfe...'
+
 ``receive`` waits until a datagram arrives; stop it with :kbd:`Ctrl-C`.
 
 ``--group GROUP``
