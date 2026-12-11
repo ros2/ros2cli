@@ -13,6 +13,7 @@
 # limitations under the License.
 
 from argparse import ArgumentTypeError
+import ipaddress
 
 from ros2cli.plugin_system import PLUGIN_SYSTEM_VERSION
 from ros2cli.plugin_system import satisfies_version
@@ -31,21 +32,49 @@ def positive_int(string):
     return value
 
 
+def int_in_range(minimum, maximum):
+    def checker(string):
+        try:
+            value = int(string)
+        except ValueError:
+            value = None
+        if value is None or not minimum <= value <= maximum:
+            raise ArgumentTypeError(
+                f'value must be an integer from {minimum} to {maximum}')
+        return value
+    return checker
+
+
+port_number = int_in_range(1, 65535)
+ttl_value = int_in_range(1, 255)
+
+
+def multicast_group(string):
+    try:
+        is_multicast = ipaddress.IPv4Address(string).is_multicast
+    except ValueError:
+        is_multicast = False
+    if not is_multicast:
+        raise ArgumentTypeError(
+            'value must be an IPv4 multicast address, from 224.0.0.0 to 239.255.255.255')
+    return string
+
+
 def add_group_argument(parser):
     parser.add_argument(
-        '--group', type=str, default=DEFAULT_GROUP,
-        help='The multicast group address')
+        '--group', type=multicast_group, default=DEFAULT_GROUP,
+        help=f'The multicast group address (default: {DEFAULT_GROUP})')
 
 
 def add_port_argument(parser):
     parser.add_argument(
-        '--port', type=positive_int, default=DEFAULT_PORT,
-        help='The multicast port')
+        '--port', type=port_number, default=DEFAULT_PORT,
+        help=f'The multicast port (default: {DEFAULT_PORT})')
 
 
 class VerbExtension:
     """
-    The extension point for 'msg' verb extensions.
+    The extension point for 'multicast' verb extensions.
 
     The following properties must be defined:
     * `NAME` (will be set to the entry point name)

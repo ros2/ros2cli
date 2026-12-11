@@ -139,3 +139,13 @@ def test_port_mismatch():
     rx_kwargs = {'group': group, 'port': port2, 'timeout': 1.0}
 
     assert _send_receive(sent_data, rx_kwargs, tx_kwargs) is None
+
+
+@pytest.mark.parametrize('ttl', [1, 128, 255])
+def test_ttl(ttl):
+    sent_data = b'test_api'
+
+    tx_kwargs = {'ttl': ttl}
+    rx_kwargs = {'timeout': 1.0}
+
+    assert sent_data == _send_receive(sent_data, rx_kwargs, tx_kwargs)
