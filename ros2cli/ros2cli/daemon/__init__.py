@@ -13,7 +13,11 @@
 # limitations under the License.
 
 import argparse
+<<<<<<< HEAD
 import os
+=======
+import time
+>>>>>>> ccc9fc5 (Fix empty and invalid ROS_DOMAIN_ID in the daemon (#1403))
 import uuid
 
 import rclpy
@@ -31,9 +35,12 @@ from ros2cli.xmlrpc.local_server import SimpleXMLRPCRequestHandler
 
 
 def get_port():
-    base_port = 11511
-    base_port += int(os.environ.get('ROS_DOMAIN_ID') or 0)
-    return base_port
+    try:
+        ros_domain_id = get_ros_domain_id()
+    except ValueError as e:
+        # RuntimeError is reported by the ros2 command without a traceback
+        raise RuntimeError(str(e)) from None
+    return 11511 + ros_domain_id
 
 
 def get_address():
