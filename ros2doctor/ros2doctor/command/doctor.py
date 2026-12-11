@@ -77,6 +77,8 @@ class DoctorCommand(CommandExtension):
             for report_obj in fail_reports:
                 format_print(report_obj)
 
+        return 1 if fail else 0
+
 
 class WtfCommand(DoctorCommand):
     """Use `wtf` as alias to `doctor`."""

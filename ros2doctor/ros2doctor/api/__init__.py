@@ -21,6 +21,7 @@ from typing import Tuple
 from typing import Union
 
 from ros2cli.node.strategy import NodeStrategy
+from ros2doctor.api.format import doctor_error
 from ros2doctor.api.format import doctor_warn
 
 
@@ -205,15 +206,21 @@ def run_checks(*, include_warnings: bool = False,
         except Exception:
             doctor_warn(f'Unable to instantiate check object from {check_entry_pt.name}.')
             continue
+        total += 1
+        check_category = None
         try:
             check_category = check_instance.category()
             result = check_instance.check()
-            if result.error or (include_warnings and result.warning):
-                fail += 1
+        except Exception as e:
+            # A check that cannot run has not passed
+            doctor_error(f'Fail to call {check_entry_pt.name} class functions: {e!r}')
+            fail += 1
+            if check_category is not None:
                 fail_categories.add(check_category)
-            total += 1
-        except Exception:
-            doctor_warn(f'Fail to call {check_entry_pt.name} class functions.')
+            continue
+        if result.error or (include_warnings and result.warning):
+            fail += 1
+            fail_categories.add(check_category)
     return fail_categories, fail, total
 
 

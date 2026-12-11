@@ -160,7 +160,8 @@ class TestROS2DoctorQoSCompatibility(unittest.TestCase):
                 arguments=[]
         ) as doctor_command:
             assert doctor_command.wait_for_shutdown(timeout=10)
-        assert doctor_command.exit_code == launch_testing.asserts.EXIT_OK
+        # A check failed
+        assert doctor_command.exit_code == 1
         assert doctor_command.output
 
         lines_list = [line for line in doctor_command.output.splitlines() if line]
