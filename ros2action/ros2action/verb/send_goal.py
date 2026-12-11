@@ -17,6 +17,7 @@ from argparse import ArgumentTypeError
 import signal
 
 from action_msgs.msg import GoalStatus
+import argcomplete
 import rclpy
 from rclpy.action import ActionClient
 from ros2action.api import action_name_completer
@@ -25,6 +26,7 @@ from ros2action.api import ActionTypeCompleter
 from ros2action.verb import VerbExtension
 from ros2cli.helpers import collect_stdin
 from ros2cli.node import NODE_NAME_PREFIX
+from ros2cli.yaml_completion import YamlCompletionFinder
 from rosidl_runtime_py import message_to_yaml
 from rosidl_runtime_py import set_message_fields
 from rosidl_runtime_py.utilities import get_action
@@ -65,6 +67,9 @@ class SendGoalVerb(VerbExtension):
         parser.add_argument(
             '-f', '--feedback', action='store_true',
             help='Echo feedback messages for the goal')
+        # Use the custom completion finder so the quoted YAML
+        # prototype is not escaped by argcomplete
+        argcomplete.autocomplete = YamlCompletionFinder(parser)
         parser.add_argument(
             '-t', '--timeout', metavar='N', type=non_negative_int, default=None,
             help=(

@@ -104,4 +104,4 @@ def test_action_goal_prototype_completer():
             # Verify message_to_yaml was called with the goal instance
             mock_message_to_yaml.assert_called_once_with(mock_goal_instance)
             # Verify the result is a list containing the YAML string
-            assert result == ['order: 5']
+            assert result == ["'order: 5'"]

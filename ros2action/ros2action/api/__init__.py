@@ -16,6 +16,7 @@ from rclpy.expand_topic_name import expand_topic_name
 from rclpy.node import Node
 from rclpy.validate_full_topic_name import validate_full_topic_name
 from ros2cli.node.strategy import NodeStrategy
+from ros2cli.yaml_completion import quote_yaml_prototype
 from rosidl_runtime_py import get_action_interfaces
 from rosidl_runtime_py import message_to_yaml
 from rosidl_runtime_py.utilities import get_action
@@ -146,4 +147,5 @@ class ActionGoalPrototypeCompleter:
 
     def __call__(self, prefix, parsed_args, **kwargs):
         action = get_action(getattr(parsed_args, self.action_type_key))
-        return [message_to_yaml(action.Goal())]
+        yaml_snippet = quote_yaml_prototype(message_to_yaml(action.Goal()))
+        return [yaml_snippet]
