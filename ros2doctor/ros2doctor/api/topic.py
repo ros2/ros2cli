@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from rclpy.topic_or_service_is_hidden import topic_or_service_is_hidden
 from ros2cli.node.strategy import NodeStrategy
 from ros2doctor.api import DoctorCheck
 from ros2doctor.api import DoctorReport
@@ -36,6 +37,9 @@ class TopicCheck(DoctorCheck):
         to_be_checked = get_topic_names(skip_topics=SKIP_TOPICS)
         with NodeStrategy(None) as node:
             for topic in to_be_checked:
+                # Hidden topics, such as the ones of actions, are used internally
+                if topic_or_service_is_hidden(topic):
+                    continue
                 pub_count = node.count_publishers(topic)
                 sub_count = node.count_subscribers(topic)
                 if pub_count > 0 and sub_count == 0:
