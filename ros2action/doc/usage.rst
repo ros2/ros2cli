@@ -181,23 +181,23 @@ Press ``Ctrl-C`` while the goal is running to cancel it.
 
       Feedback:
           sequence:
-      - 0
-      - 1
-      - 1
+          - 0
+          - 1
+          - 1
 
       Feedback:
           sequence:
-      - 0
-      - 1
-      - 1
-      - 2
+          - 0
+          - 1
+          - 1
+          - 2
 
       Result:
           sequence:
-      - 0
-      - 1
-      - 1
-      - 2
+          - 0
+          - 1
+          - 1
+          - 2
 
       Goal finished with status: SUCCEEDED
 
