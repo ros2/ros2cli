@@ -13,11 +13,6 @@
 # limitations under the License.
 
 import argparse
-<<<<<<< HEAD
-import os
-=======
-import time
->>>>>>> ccc9fc5 (Fix empty and invalid ROS_DOMAIN_ID in the daemon (#1403))
 import uuid
 
 import rclpy
