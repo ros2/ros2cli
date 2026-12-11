@@ -14,6 +14,7 @@
 
 from ros2action.api import get_action_names_and_types
 from ros2action.verb import VerbExtension
+from ros2cli.node.strategy import add_arguments as add_strategy_node_arguments
 from ros2cli.node.strategy import NodeStrategy
 
 
@@ -21,6 +22,7 @@ class ListVerb(VerbExtension):
     """Output a list of action names."""
 
     def add_arguments(self, parser, cli_name):
+        add_strategy_node_arguments(parser)
         parser.add_argument(
             '-t', '--show-types', action='store_true',
             help='Additionally show the action type')

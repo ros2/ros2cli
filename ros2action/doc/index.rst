@@ -61,7 +61,9 @@ An action is built on three services and two topics, all under
 Action names and types
 ----------------------
 
-Action names are given with the leading ``/`` (``/fibonacci``).
+Action names can be given with or without the leading ``/``
+(``ros2 action info fibonacci`` is the same as
+``ros2 action info /fibonacci``).
 Action types are written ``<package>/action/<Name>``, for example
 ``example_interfaces/action/Fibonacci``.
 Use ``ros2 interface show <type>`` to see the goal, result and feedback
