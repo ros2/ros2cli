@@ -21,6 +21,7 @@ from ros2cli.color import green
 from ros2cli.helpers import interactive_select
 from ros2cli.node.strategy import add_arguments
 from ros2cli.node.strategy import NodeStrategy
+from ros2node.api import get_absolute_node_name
 from ros2node.api import get_action_client_info
 from ros2node.api import get_action_server_info
 from ros2node.api import get_node_names
@@ -53,7 +54,8 @@ class InfoVerb(VerbExtension):
         argument.completer = NodeNameCompleter()
         parser.add_argument(
             '--include-hidden', action='store_true',
-            help='Display hidden topics, services, and actions as well')
+            help='Display hidden topics, services, and actions as well, '
+                 'and allow requesting information about a hidden node')
 
     def main(self, *, args):
         with NodeStrategy(args) as node:
@@ -74,6 +76,9 @@ class InfoVerb(VerbExtension):
                     return None
 
                 args.node_name = selected_node
+
+            # accept node names without the leading slash, as other commands do
+            args.node_name = get_absolute_node_name(args.node_name)
 
             node_names = get_node_names(node=node, include_hidden_nodes=args.include_hidden)
             count = [n.full_name for n in node_names].count(args.node_name)
