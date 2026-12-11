@@ -50,6 +50,12 @@ See :doc:`tutorials` for how to build and run it.
      ``<package>/``, ``resource/`` and linter tests in ``test/``).
      A package of this type cannot be named ``test``.
    * ``cmake``: a plain CMake C++ package, without ament.
+     It installs its ``package.xml`` and registers itself in the ament index,
+     so ``ros2 pkg`` and ``ros2 run`` find it when its install prefix is in
+     ``AMENT_PREFIX_PATH``.
+     colcon only adds the prefix of a ``cmake`` package to
+     ``AMENT_PREFIX_PATH`` when it is shared with ament packages, for example
+     with ``colcon build --merge-install``.
    * ``ament_cargo``: a Rust package (``Cargo.toml``, ``src/main.rs``) that
      uses ``rclrs``.
 
