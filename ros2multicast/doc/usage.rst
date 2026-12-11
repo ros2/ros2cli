@@ -26,11 +26,12 @@ group.
 ``receive`` waits until a datagram arrives; stop it with :kbd:`Ctrl-C`.
 
 ``--group GROUP``
-   The multicast group to join.
+   The multicast group to join, an IPv4 address from ``224.0.0.0`` to
+   ``239.255.255.255``.
    The default is ``225.0.0.1``.
 
 ``--port PORT``
-   The UDP port to listen on.
+   The UDP port to listen on, from 1 to 65535.
    The default is ``49150``.
    Ports below 1024 need root privileges.
 
@@ -49,15 +50,17 @@ port:
 ``receive``.
 
 ``--group GROUP``
-   The multicast group to send to.
+   The multicast group to send to, an IPv4 address from ``224.0.0.0`` to
+   ``239.255.255.255``.
    The default is ``225.0.0.1``.
 
 ``--port PORT``
-   The UDP port to send to.
+   The UDP port to send to, from 1 to 65535.
    The default is ``49150``.
 
 ``--ttl TTL``
-   The time to live of the datagram: the number of routers it can cross.
+   The time to live of the datagram, from 1 to 255: the number of routers
+   it can cross.
    Every router lowers it by 1 and drops the datagram when it reaches 0.
    When it is not given, the system default is used, which is ``1`` on Linux:
    the datagram stays in the local network.
@@ -99,14 +102,27 @@ keeps waiting.
 Invalid values
 --------------
 
-``--port`` and ``--ttl`` must be positive integers:
+A value out of range is rejected before anything is sent or received:
 
 .. code-block:: console
 
-   $ ros2 multicast send --port 0
+   $ ros2 multicast send --group 10.0.0.1
    usage: ros2 multicast send [-h] [--group GROUP] [--port PORT] [--ttl TTL]
-   ros2 multicast send: error: argument --port: value must be a positive integer
+   ros2 multicast send: error: argument --group: value must be an IPv4 multicast address, from 224.0.0.0 to 239.255.255.255
 
-   $ ros2 multicast send --ttl abc
+   $ ros2 multicast send --port 70000
    usage: ros2 multicast send [-h] [--group GROUP] [--port PORT] [--ttl TTL]
-   ros2 multicast send: error: argument --ttl: value must be a positive integer
+   ros2 multicast send: error: argument --port: value must be an integer from 1 to 65535
+
+   $ ros2 multicast send --ttl 0
+   usage: ros2 multicast send [-h] [--group GROUP] [--port PORT] [--ttl TTL]
+   ros2 multicast send: error: argument --ttl: value must be an integer from 1 to 255
+
+If the system refuses to send or receive, the command prints why and exits
+with 1, for example on a port below 1024 without root privileges:
+
+.. code-block:: console
+
+   $ ros2 multicast receive --port 80
+   Waiting for UDP multicast datagram...
+   Failed to receive a datagram: [Errno 13] Permission denied
