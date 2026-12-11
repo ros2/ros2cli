@@ -21,7 +21,15 @@ import time
 
 
 def get_ros_domain_id():
-    return int(os.environ.get('ROS_DOMAIN_ID', 0))
+    # An empty ROS_DOMAIN_ID means the default domain, as in rcl.
+    string = os.environ.get('ROS_DOMAIN_ID') or '0'
+    try:
+        value = int(string)
+        return value
+    except ValueError:
+        raise ValueError(
+            f'ROS_DOMAIN_ID must be an integer or unset (defaults to 0), got {string!r}'
+        )
 
 
 def wait_for(predicate, timeout, period=0.1):
