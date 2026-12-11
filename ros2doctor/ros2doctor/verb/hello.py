@@ -16,9 +16,11 @@ from argparse import ArgumentTypeError
 import ipaddress
 import os
 import re
+import select
 import socket
 import struct
 import threading
+import time
 
 import rclpy
 from rclpy.duration import Duration
@@ -42,7 +44,7 @@ def positive(type_):
         except ValueError:
             value = -1
         if value <= 0:
-            raise ArgumentTypeError('value must be a positive {type_.__name__}')
+            raise ArgumentTypeError(f'value must be a positive {type_.__name__}')
         return value
     return _coerce
 
@@ -73,7 +75,7 @@ class HelloVerb(VerbExtension):
 
     def add_arguments(self, parser, cli_name):
         parser.add_argument(
-            '-t', '--topic', nargs='?', default='/canyouhearme',
+            '-t', '--topic', default='/canyouhearme',
             help="Name of ROS topic to publish to (default: '/canyouhearme')")
         parser.add_argument(
             '-ep', '--emit-period', metavar='N', type=positive_float, default=0.1,
@@ -104,7 +106,7 @@ class HelloVerb(VerbExtension):
                 summary_table, group=args.group, port=args.port, ttl=args.ttl)
             receiver = HelloMulticastUDPReceiver(
                 summary_table, group=args.group, port=args.port)
-            receiver_thread = threading.Thread(target=receiver.recv)
+            receiver_thread = threading.Thread(target=receiver.recv, daemon=True)
             receiver_thread.start()
 
             executor = SingleThreadedExecutor()
@@ -217,8 +219,10 @@ class HelloMulticastUDPSender:
 class HelloMulticastUDPReceiver:
     """Receive 'hello' messages over a multicast UDP socket."""
 
+    # Seconds between two checks of whether the receiver was shut down
+    POLL_PERIOD = 0.1
+
     def __init__(self, summary_table, group=DEFAULT_GROUP, port=DEFAULT_PORT, timeout=None):
-        self._dummy_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
         self._socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
         try:
             self._socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -229,38 +233,42 @@ class HelloMulticastUDPReceiver:
                 pass
             self._socket.bind(('', port))
 
-            self._socket.settimeout(timeout)
-
             self._mreq = struct.pack('4sl', socket.inet_aton(group), socket.INADDR_ANY)
             self._socket.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, self._mreq)
         except Exception:
-            self._dummy_socket.close()
             self._socket.close()
             raise
+        self._timeout = timeout
         self._is_shutdown = False
         self._summary_table = summary_table
         self._group = group
         self._port = port
 
     def recv(self):
-        try:
-            while not self._is_shutdown:
+        """Receive messages until shut down, or until no message arrives for `timeout` s."""
+        last_receive_time = time.monotonic()
+        while not self._is_shutdown:
+            # Wait with a timeout, so that a shutdown is noticed even when no message arrives
+            try:
+                ready, _, _ = select.select([self._socket], [], [], self.POLL_PERIOD)
+                if not ready:
+                    if (self._timeout is not None and
+                            time.monotonic() - last_receive_time >= self._timeout):
+                        return
+                    continue
                 data, _ = self._socket.recvfrom(4096)
-                data = data.decode('utf-8')
-                sender_hostname = data.split()[-1]
-                if sender_hostname != socket.gethostname():
-                    self._summary_table.increment_receive(sender_hostname)
-        except socket.timeout:
-            pass
+            except (OSError, ValueError):
+                # The socket was closed by shutdown()
+                return
+            last_receive_time = time.monotonic()
+            words = data.decode('utf-8', errors='replace').split()
+            if words and words[-1] != socket.gethostname():
+                self._summary_table.increment_receive(words[-1])
 
     def shutdown(self):
         if self._is_shutdown:
             return
         self._is_shutdown = True
-        self._dummy_socket.sendto(
-            f'{socket.gethostname()}'.encode('utf-8'), ('127.0.0.1', self._port)
-        )
-        self._dummy_socket.close()
         self._socket.setsockopt(socket.IPPROTO_IP, socket.IP_DROP_MEMBERSHIP, self._mreq)
         self._socket.close()
 
