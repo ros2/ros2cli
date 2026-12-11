@@ -54,7 +54,7 @@ Passing arguments
 
 ``argv``
    Everything after the executable name is passed to the executable, even if
-   it looks like an option of ``ros2 run``.
+   it looks like an option of ``ros2 run``, including ``--``.
 
 ROS arguments go after ``--ros-args``.
 For example, to rename the node, remap a topic and set a parameter:
