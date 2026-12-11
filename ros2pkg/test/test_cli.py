@@ -286,6 +286,11 @@ class TestROS2PkgCLI(unittest.TestCase):
             assert os.path.isfile(os.path.join(
                 tmpdir, 'a_test_package', 'include', 'a_test_package', 'visibility_control.h'
             ))
+            # Check that the package is installed in the ament index
+            with open(os.path.join(tmpdir, 'a_test_package', 'CMakeLists.txt')) as f:
+                cmakelists = f.read()
+            assert 'install(FILES package.xml DESTINATION share/${PROJECT_NAME})' in cmakelists
+            assert 'DESTINATION share/ament_index/resource_index/packages)' in cmakelists
             # Check package.xml
             tree = ET.parse(os.path.join(tmpdir, 'a_test_package', 'package.xml'))
             root = tree.getroot()
