@@ -16,9 +16,8 @@ from argparse import ArgumentTypeError
 
 import signal
 
-import argcomplete
-
 from action_msgs.msg import GoalStatus
+import argcomplete
 import rclpy
 from rclpy.action import ActionClient
 from ros2action.api import action_name_completer

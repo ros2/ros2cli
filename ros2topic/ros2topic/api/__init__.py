@@ -14,6 +14,7 @@
 
 from argparse import ArgumentTypeError
 from time import sleep
+
 import rclpy
 
 from rclpy.expand_topic_name import expand_topic_name

@@ -18,7 +18,8 @@ from argcomplete import CompletionFinder
 
 
 def quote_yaml_prototype(yaml_snippet: str) -> str:
-    """Wrap a YAML prototype in single quotes for shell completion.
+    r"""
+    Wrap a YAML prototype in single quotes for shell completion.
 
     Single quotes inside the snippet (for example the empty string in
     ``name: ''``) are escaped as ``'\''`` so the shell passes them
@@ -34,7 +35,8 @@ def _is_yaml_prototype(completion: str) -> bool:
 
 
 class YamlCompletionFinder(CompletionFinder):
-    """Completion finder that keeps quoted YAML prototypes usable.
+    """
+    Completion finder that keeps quoted YAML prototypes usable.
 
     argcomplete's default quoting escapes the quotes, spaces and newlines
     of a YAML prototype, which makes the completed command unusable.
