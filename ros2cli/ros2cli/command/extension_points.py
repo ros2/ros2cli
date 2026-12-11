@@ -56,9 +56,9 @@ class ExtensionPointsCommand(CommandExtension):
         print(prefix + name + ':', get_first_line_doc(extension_point))
 
         if args.verbose:
-            print(prefix, ' ', 'module_name:', entry_point.module_name)
-            if entry_point.attrs:
-                print(prefix, ' ', 'attributes:', '.'.join(entry_point.attrs))
+            print(prefix, ' ', 'module_name:', entry_point.module)
+            if entry_point.attr:
+                print(prefix, ' ', 'attributes:', entry_point.attr)
             if hasattr(extension_point, 'EXTENSION_POINT_VERSION'):
                 print(
                     prefix, ' ', 'version:',
