@@ -84,7 +84,8 @@ See :doc:`tutorials` for how to build and run it.
 ``--license LICENSE``
    The license of the package.
    With one of the supported license identifiers, a ``LICENSE`` file is
-   also created; with any other string, a warning is printed.
+   also created; with any other string, a warning is printed on the standard
+   error.
    Pass ``?`` to list the supported licenses:
 
    .. code-block:: console
@@ -110,6 +111,13 @@ See :doc:`tutorials` for how to build and run it.
 
 ``--destination-directory DESTINATION_DIRECTORY``
    Create the package in this directory instead of the current one.
+   An error is reported if it cannot be created:
+
+   .. code-block:: console
+
+      $ ros2 pkg create my_pkg --destination-directory /opt/not_mine
+      ...
+      Unable to create the package: [Errno 13] Permission denied: '/opt/not_mine'
 
 ``--package-format {2,3}``
    The format of ``package.xml`` (default ``3``).
