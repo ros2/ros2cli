@@ -136,7 +136,7 @@ Stop it with ``Ctrl-C``.
 
 ``--level LEVEL``, ``--log-level LEVEL``
    Only print the messages at or above this level (``DEBUG``, ``INFO``,
-   ``WARN``, ``ERROR`` or ``FATAL``).
+   ``WARN``, ``ERROR`` or ``FATAL``, in upper or lower case).
 
 ``--logger LOGGER``
    Only print the messages of this logger, for example ``talker`` or
@@ -154,6 +154,7 @@ Stop it with ``Ctrl-C``.
 
 ``--no-color``
    Do not color the levels.
+   The levels are only colored when the output is a terminal.
 
 ``--no-timestamp``
    Do not print the time of each message.
@@ -185,7 +186,8 @@ Common options
 
 ``--debug``
    Given before the verb (``ros2 log --debug watch``), print debug
-   information, such as whether a content filter is used:
+   information on the standard error, such as whether a content filter is
+   used:
 
    .. code-block:: console
 
