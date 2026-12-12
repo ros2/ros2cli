@@ -13,11 +13,13 @@
 # limitations under the License.
 
 # Alias xmlrpc.client module objects to ensure client code uses ros2cli.xmlrpc
+from xmlrpc.client import Fault
 from xmlrpc.client import ProtocolError
 from xmlrpc.client import ServerProxy
 
 
 __all__ = [
+    'Fault',
     'ProtocolError',
     'ServerProxy'
 ]
