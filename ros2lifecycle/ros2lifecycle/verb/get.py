@@ -32,20 +32,24 @@ class GetVerb(VerbExtension):
         arg = parser.add_argument(
             'node_name', nargs='?', help='Name of the ROS node. '
             'If no name is provided, then get the state for all nodes.')
+        # Completion only offers explicit names, which can always be hidden nodes
+        parser.set_defaults(complete_hidden_nodes=True)
         arg.completer = NodeNameCompleter(
-            include_hidden_nodes_key='include_hidden_nodes')
+            include_hidden_nodes_key='complete_hidden_nodes')
         parser.add_argument(
             '--include-hidden-nodes', action='store_true',
-            help='Consider hidden nodes as well')
+            help='Consider hidden nodes as well when no node name is provided')
         parser.add_argument(
             '--timeout', metavar='N', type=float,
             help='Maximum time to wait for response in seconds '
                  '(default: waits indefinitely)')
 
     def main(self, *, args):  # noqa: D102
+        # A node requested by name is looked up even if it is hidden
+        include_hidden_nodes = args.include_hidden_nodes or bool(args.node_name)
         with NodeStrategy(args) as node:
             node_names = get_node_names(
-                node=node, include_hidden_nodes=args.include_hidden_nodes)
+                node=node, include_hidden_nodes=include_hidden_nodes)
             node_names = {n.full_name for n in node_names}
 
         node_name = get_absolute_node_name(args.node_name)
