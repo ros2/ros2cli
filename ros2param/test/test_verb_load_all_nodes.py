@@ -140,7 +140,7 @@ class TestVerbLoadAllNodes(unittest.TestCase):
                     return
         self.fail(f'CLI daemon failed to find test node after {TEST_TIMEOUT} seconds')
 
-    def test_load_parameter_file_without_node_name(self):
+    def test_load_parameter_file_for_all_nodes(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             filepath = os.path.join(tmpdir, 'params.yaml')
             with open(filepath, 'w') as f:
@@ -150,9 +150,16 @@ class TestVerbLoadAllNodes(unittest.TestCase):
                     '    str_param: Loaded by all-node mode\n'
                 )
 
-            with self.launch_cli(['load', filepath, '--timeout', '3']) as process:
+            with self.launch_cli(['load', '--all-nodes', filepath, '--timeout', '3']) as process:
                 assert process.wait_for_shutdown(timeout=TEST_TIMEOUT)
             assert process.exit_code == launch_testing.asserts.EXIT_OK
+            assert launch_testing.tools.expect_output(
+                expected_lines=[
+                    f'{TEST_NAMESPACE}/{TEST_NODE}: Set parameter str_param successful'
+                ],
+                text=process.output,
+                strict=False,
+            )
 
             with self.launch_cli([
                 'get',

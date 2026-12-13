@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import sys
+
 from rclpy.parameter import parameter_dict_from_yaml_file
 from ros2cli.helpers import wait_for
 from ros2cli.node.direct import DirectNode
@@ -57,15 +59,19 @@ class LoadVerb(VerbExtension):
 
     def add_arguments(self, parser, cli_name):  # noqa: D102
         add_arguments(parser)
-        arg = parser.add_argument(
-            'node_name', nargs='?', help='Name of the ROS node (omit to load all matching nodes)')
+        targets = parser.add_mutually_exclusive_group(required=True)
+        arg = targets.add_argument(
+            'node_name', nargs='?', help='Name of the ROS node')
+        targets.add_argument(
+            '--all-nodes', metavar='PARAMETER_FILE',
+            help='Load the parameter file for all matching nodes')
         arg.completer = NodeNameCompleter(
             include_hidden_nodes_key='include_hidden_nodes')
         parser.add_argument(
             '--include-hidden-nodes', action='store_true',
             help='Consider hidden nodes as well')
         parser.add_argument(
-            'parameter_file', help='Parameter file')
+            'parameter_file', nargs='?', help='Parameter file for the named node')
         parser.add_argument(
             '--no-use-wildcard', action='store_true',
             help="Do not load parameters in the '/**' namespace into the node")
@@ -80,7 +86,9 @@ class LoadVerb(VerbExtension):
     def main(self, *, args):  # noqa: D102
         use_wildcard = not args.no_use_wildcard
 
-        if args.node_name is not None:
+        if args.all_nodes is None:
+            if args.parameter_file is None:
+                return 'parameter_file is required when loading a named node'
             node_name = get_absolute_node_name(args.node_name)
             with NodeStrategy(args) as node:
                 if not wait_for_node(node, node_name, args.include_hidden_nodes, args.timeout):
@@ -94,7 +102,10 @@ class LoadVerb(VerbExtension):
 
         # Validate the complete file before per-node matching. This keeps malformed
         # file errors distinct from an otherwise-valid file not selecting a node.
-        parameter_dict_from_yaml_file(args.parameter_file, use_wildcard)
+        if args.node_name is not None or args.parameter_file is not None:
+            return '--all-nodes cannot be combined with positional arguments'
+        parameter_file = args.all_nodes
+        parameter_dict_from_yaml_file(parameter_file, use_wildcard)
 
         with NodeStrategy(args) as node:
             matching_node_names = []
@@ -103,7 +114,7 @@ class LoadVerb(VerbExtension):
                 nonlocal matching_node_names
                 matching_node_names = _get_matching_node_names(
                     node,
-                    args.parameter_file,
+                    parameter_file,
                     use_wildcard,
                     args.include_hidden_nodes,
                 )
@@ -112,8 +123,19 @@ class LoadVerb(VerbExtension):
             if not wait_for(matching_node_available, args.timeout):
                 return 'No matching nodes found'
 
+        failed = False
         with DirectNode(args) as node:
             for node_name in matching_node_names:
-                load_parameter_file(
-                    node=node, node_name=node_name, parameter_file=args.parameter_file,
-                    use_wildcard=use_wildcard, timeout=args.service_timeout)
+                try:
+                    successful = load_parameter_file(
+                        node=node, node_name=node_name, parameter_file=parameter_file,
+                        use_wildcard=use_wildcard, timeout=args.service_timeout,
+                        include_node_name=True)
+                except RuntimeError as e:
+                    print(f'{node_name}: {e}', file=sys.stderr)
+                    failed = True
+                else:
+                    if not successful:
+                        failed = True
+        if failed:
+            return 1
