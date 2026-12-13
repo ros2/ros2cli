@@ -96,10 +96,7 @@ def before_invocation(func, hook):
     and arbitrary positional and keyword arguments.
     """
     signature = inspect.signature(hook)
-    nargs = len(signature.parameters)
-    if inspect.ismethod(hook):
-        nargs = nargs - 1
-    if nargs > 0:
+    if len(signature.parameters) > 0:
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
             hook(func, *args, **kwargs)
