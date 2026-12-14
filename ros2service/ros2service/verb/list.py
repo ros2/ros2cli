@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import argparse
+
 from ros2cli.node.strategy import add_arguments
 from ros2cli.node.strategy import NodeStrategy
 from ros2service.api import get_service_names_and_types
@@ -32,6 +34,8 @@ class ListVerb(VerbExtension):
         # duplicate the following argument from the command for visibility
         parser.add_argument(
             '--include-hidden-services', action='store_true',
+            # keep the value of 'ros2 service --include-hidden-services' if not given here
+            default=argparse.SUPPRESS,
             help='Consider hidden services as well')
 
     def main(self, *, args):
