@@ -26,7 +26,8 @@ from typing import Optional
 
 
 def get_ros_domain_id():
-    string = os.environ.get('ROS_DOMAIN_ID', '0')
+    # An empty ROS_DOMAIN_ID means the default domain, as in rcl.
+    string = os.environ.get('ROS_DOMAIN_ID') or '0'
     try:
         value = int(string)
         return value
