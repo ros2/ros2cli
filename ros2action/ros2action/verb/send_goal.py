@@ -108,6 +108,30 @@ def _feedback_callback(feedback):
     print('Feedback:\n    {}'.format(message_to_yaml(feedback.feedback)))
 
 
+def _cancel_goal(node, goal_handle, timeout):
+    print('Canceling goal...')
+    cancel_future = goal_handle.cancel_goal_async()
+    rclpy.spin_until_future_complete(node, cancel_future, timeout_sec=timeout)
+
+    if not cancel_future.done():
+        raise RuntimeError(
+            f'Timed out waiting for goal cancellation after {timeout} seconds.')
+
+    cancel_response = cancel_future.result()
+
+    if cancel_response is None:
+        raise RuntimeError(
+            'Exception while canceling goal: {!r}'.format(cancel_future.exception()))
+
+    if len(cancel_response.goals_canceling) == 0:
+        raise RuntimeError('Failed to cancel goal')
+    if len(cancel_response.goals_canceling) > 1:
+        raise RuntimeError('More than one goal canceled')
+    if cancel_response.goals_canceling[0].goal_id != goal_handle.goal_id:
+        raise RuntimeError('Canceled goal with incorrect goal ID')
+    print('Goal canceled.\n')
+
+
 def send_goal(action_name, action_type, goal_values, feedback_callback, timeout=None):
     goal_handle = None
     node = None
@@ -155,33 +179,12 @@ def send_goal(action_name, action_type, goal_values, feedback_callback, timeout=
 
         goal_handle = goal_future.result()
 
-        # install signal handler to cancel the goal on SIGINT
+        # On SIGINT, only flag the request: the goal is canceled from the main loop,
+        # because the handler runs while the node is spinning and cannot spin it again.
+        interrupted = []
+
         def _sigint_cancel_handler(sig, frame):
-            # Cancel the goal if it's still active
-            if (goal_handle is not None and
-                (GoalStatus.STATUS_ACCEPTED == goal_handle.status or
-                 GoalStatus.STATUS_EXECUTING == goal_handle.status)):
-                print('Canceling goal...')
-                cancel_future = goal_handle.cancel_goal_async()
-                rclpy.spin_until_future_complete(node, cancel_future, timeout_sec=timeout)
-
-                if not cancel_future.done():
-                    raise RuntimeError(
-                        f'Timed out waiting for goal cancellation after {timeout} seconds.')
-
-                cancel_response = cancel_future.result()
-
-                if cancel_response is None:
-                    raise RuntimeError(
-                        'Exception while canceling goal: {!r}'.format(cancel_future.exception()))
-
-                if len(cancel_response.goals_canceling) == 0:
-                    raise RuntimeError('Failed to cancel goal')
-                if len(cancel_response.goals_canceling) > 1:
-                    raise RuntimeError('More than one goal canceled')
-                if cancel_response.goals_canceling[0].goal_id != goal_handle.goal_id:
-                    raise RuntimeError('Canceled goal with incorrect goal ID')
-                print('Goal canceled.')
+            interrupted.append(sig)
         signal.signal(signal.SIGINT, _sigint_cancel_handler)
 
         if goal_handle is None:
@@ -202,9 +205,21 @@ def send_goal(action_name, action_type, goal_values, feedback_callback, timeout=
             rclpy.spin_until_future_complete(node, result_future, timeout_sec=0)
         else:
             elapsed_time = 0
+            canceled = False
             while rclpy.ok() and not result_future.done():
+                if interrupted and not canceled:
+                    canceled = True
+                    # Cancel the goal if it's still active
+                    if goal_handle.status in (
+                            GoalStatus.STATUS_ACCEPTED, GoalStatus.STATUS_EXECUTING):
+                        _cancel_goal(node, goal_handle, timeout)
+                    # wait for the result of the canceled goal
+                    continue
+                if len(interrupted) > 1:
+                    # interrupted again while waiting for the canceled goal to finish
+                    return 'Interrupted while waiting for the canceled goal to finish'
                 # Spin until the result is available or timeout occurs
-                # To trigger the signal handler, it calls spin_until_future_complete with 1 second
+                # To handle SIGINT, it calls spin_until_future_complete with 1 second
                 elapsed_time += 1
                 rclpy.spin_until_future_complete(node, result_future, timeout_sec=1)
                 if timeout is not None and elapsed_time >= timeout:
