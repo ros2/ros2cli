@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import ast
 import contextlib
 import os
 import sys
@@ -30,6 +31,12 @@ import launch_testing.tools
 
 import pytest
 
+try:
+    import tomllib
+except ImportError:
+    # tomllib was added in Python 3.11
+    tomllib = None
+
 
 # Skip cli tests on Windows while they exhibit pathological behavior
 # https://github.com/ros2/build_farmer/issues/248
@@ -43,6 +50,9 @@ some_cli_packages = [
     'ros2cli',
     'ros2pkg'
 ]
+
+# Characters which have to be escaped in XML, in a Python string or in a TOML string
+special_characters = '<&>\'"\\'
 
 
 @pytest.mark.rostest
@@ -299,3 +309,66 @@ class TestROS2PkgCLI(unittest.TestCase):
             assert root.find('buildtool_depend').text == 'cmake'
             assert root.find('depend').text == 'ros2pkg'
             assert root.find('.//build_type').text == 'cmake'
+
+    def test_create_package_ament_python_special_characters(self):
+        description = 'A test package dummy description\r\non two lines ' + special_characters
+        package_license = 'Apache-2.0 ' + special_characters
+        maintainer_email = 'nobody' + special_characters + '@nowhere.com'
+        maintainer_name = "Conor O'Brien " + special_characters
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with self.launch_pkg_command(
+                arguments=[
+                    'create', 'a_test_package',
+                    '--description', description,
+                    '--license', package_license,
+                    '--build-type', 'ament_python',
+                    '--maintainer-email', maintainer_email,
+                    '--maintainer-name', maintainer_name
+                ], cwd=tmpdir
+            ) as pkg_command:
+                assert pkg_command.wait_for_shutdown(timeout=5)
+            assert pkg_command.exit_code == launch_testing.asserts.EXIT_OK
+            # Check package.xml
+            tree = ET.parse(os.path.join(tmpdir, 'a_test_package', 'package.xml'))
+            root = tree.getroot()
+            assert root.find('description').text == description
+            assert root.find('maintainer').text == maintainer_name
+            assert root.find('maintainer').attrib['email'] == maintainer_email
+            assert root.find('license').text == package_license
+            # Check setup.py
+            with open(os.path.join(tmpdir, 'a_test_package', 'setup.py'), 'r') as h:
+                setup_py = ast.parse(h.read())
+            setup_calls = [
+                node for node in ast.walk(setup_py)
+                if isinstance(node, ast.Call) and getattr(node.func, 'id', None) == 'setup'
+            ]
+            assert len(setup_calls) == 1
+            setup_arguments = {keyword.arg: keyword.value for keyword in setup_calls[0].keywords}
+            assert ast.literal_eval(setup_arguments['description']) == description
+            assert ast.literal_eval(setup_arguments['license']) == package_license
+            assert ast.literal_eval(setup_arguments['maintainer']) == maintainer_name
+            assert ast.literal_eval(setup_arguments['maintainer_email']) == maintainer_email
+
+    @unittest.skipIf(tomllib is None, 'tomllib requires Python 3.11 or newer')
+    def test_create_package_ament_cargo_special_characters(self):
+        maintainer_email = 'nobody' + special_characters + '@nowhere.com'
+        # TOML does not allow a literal U+007F, and a character outside of the BMP must not
+        # be written as a surrogate pair
+        maintainer_name = 'Nobody ' + special_characters + '\x7f\N{ROCKET}'
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with self.launch_pkg_command(
+                arguments=[
+                    'create', 'a_test_package',
+                    '--build-type', 'ament_cargo',
+                    '--maintainer-email', maintainer_email,
+                    '--maintainer-name', maintainer_name
+                ], cwd=tmpdir
+            ) as pkg_command:
+                assert pkg_command.wait_for_shutdown(timeout=5)
+            assert pkg_command.exit_code == launch_testing.asserts.EXIT_OK
+            # Check Cargo.toml
+            with open(os.path.join(tmpdir, 'a_test_package', 'Cargo.toml'), 'rb') as h:
+                cargo_toml = tomllib.load(h)
+            assert cargo_toml['package']['authors'] == [
+                f'{maintainer_name} <{maintainer_email}>'
+            ]
