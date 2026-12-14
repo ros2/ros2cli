@@ -16,6 +16,8 @@ import io
 import os
 from unittest.mock import patch
 
+import pytest
+
 import ros2cli.helpers
 from ros2cli.helpers import check_discovery_configuration
 
@@ -104,3 +106,26 @@ def test_check_discovery_configuration_not_set():
 
     output = stderr_capture.getvalue()
     assert output == '', 'Expected no warning output'
+
+
+def test_get_ros_domain_id():
+    with patch.dict(os.environ, {}, clear=True):
+        assert ros2cli.helpers.get_ros_domain_id() == 0
+    with patch.dict(os.environ, {'ROS_DOMAIN_ID': ''}):
+        assert ros2cli.helpers.get_ros_domain_id() == 0
+    with patch.dict(os.environ, {'ROS_DOMAIN_ID': '42'}):
+        assert ros2cli.helpers.get_ros_domain_id() == 42
+    with patch.dict(os.environ, {'ROS_DOMAIN_ID': 'abc'}):
+        with pytest.raises(ValueError):
+            ros2cli.helpers.get_ros_domain_id()
+
+
+def test_daemon_port():
+    from ros2cli.daemon import get_port
+    with patch.dict(os.environ, {'ROS_DOMAIN_ID': ''}):
+        assert get_port() == 11511
+    with patch.dict(os.environ, {'ROS_DOMAIN_ID': '42'}):
+        assert get_port() == 11553
+    with patch.dict(os.environ, {'ROS_DOMAIN_ID': 'abc'}):
+        with pytest.raises(RuntimeError, match='ROS_DOMAIN_ID must be an integer'):
+            get_port()
