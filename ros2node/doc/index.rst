@@ -106,7 +106,7 @@ servers and clients of a node, with their types:
 
      Action Clients:
 
-The node name must be the full name, starting with ``/``.
+The leading ``/`` of the name can be omitted (``ros2 node info talker``).
 An unknown node is reported as an error:
 
 .. code-block:: console
