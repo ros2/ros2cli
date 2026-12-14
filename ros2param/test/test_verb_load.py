@@ -240,8 +240,8 @@ class TestVerbLoad(unittest.TestCase):
             assert param_load_command.wait_for_shutdown(timeout=TEST_TIMEOUT)
         assert param_load_command.exit_code != launch_testing.asserts.EXIT_OK
         assert launch_testing.tools.expect_output(
-            expected_lines=['ros2 param load: error: the following arguments are required: '
-                            'node_name, parameter_file'],
+            expected_lines=['ros2 param load: error: one of the arguments '
+                            'node_name --all-nodes is required'],
             text=param_load_command.output,
             strict=False
         )
@@ -249,8 +249,7 @@ class TestVerbLoad(unittest.TestCase):
             assert param_load_command.wait_for_shutdown(timeout=TEST_TIMEOUT)
         assert param_load_command.exit_code != launch_testing.asserts.EXIT_OK
         assert launch_testing.tools.expect_output(
-            expected_lines=['ros2 param load: error: the following arguments are required: '
-                            'parameter_file'],
+            expected_lines=['parameter_file is required when loading a named node'],
             text=param_load_command.output,
             strict=False
         )
