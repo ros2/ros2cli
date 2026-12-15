@@ -44,7 +44,7 @@ package without executables:
    Package 'nope' not found
 
    $ ros2 run demo_nodes_cpp nope
-   No executable found
+   Executable 'nope' not found in package 'demo_nodes_cpp'
 
    $ ros2 run std_msgs
    No executables found in package 'std_msgs'
