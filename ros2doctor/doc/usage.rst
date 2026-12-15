@@ -114,8 +114,8 @@ network report is shortened):
 
       ACTION LIST
    action                 : /fibonacci
-   action server count    : 0
-   action client count    : 1
+   action server count    : 1
+   action client count    : 0
 
       ROS ENVIRONMENT
    ROS environment variables        : ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET, ROS_DISTRO=rolling, ROS_DOMAIN_ID=7
