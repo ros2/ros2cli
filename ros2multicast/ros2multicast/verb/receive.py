@@ -31,6 +31,8 @@ class ReceiveVerb(VerbExtension):
             data, (host, port) = receive(group=args.group, port=args.port)
         except KeyboardInterrupt:
             pass
+        except OSError as e:
+            return f'Failed to receive a datagram: {e}'
         else:
             print(f'Received from {host}:{port}: {format_data(data)}')
 
