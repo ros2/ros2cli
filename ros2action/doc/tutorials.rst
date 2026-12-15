@@ -112,9 +112,9 @@ In a third terminal, send a goal:
 
    Result:
        sequence:
-   - 0
-   - 1
-   - 1
+       - 0
+       - 1
+       - 1
 
    Goal finished with status: SUCCEEDED
 
