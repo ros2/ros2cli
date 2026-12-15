@@ -153,15 +153,25 @@ class TestROS2ActionCLI(unittest.TestCase):
     def test_info_on_nonexistent_action(self):
         with self.launch_action_command(arguments=['info', '/not_an_action']) as action_command:
             assert action_command.wait_for_shutdown(timeout=10)
+        assert action_command.exit_code != launch_testing.asserts.EXIT_OK
+        assert "Unknown action '/not_an_action'" in action_command.output
+
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
+    def test_fibonacci_info_relative_name(self):
+        with self.launch_action_command(
+            arguments=['info', 'test/fibonacci', '-c']
+        ) as action_command:
+            assert action_command.wait_for_shutdown(timeout=10)
         assert action_command.exit_code == launch_testing.asserts.EXIT_OK
         assert launch_testing.tools.expect_output(
             expected_lines=[
-                'Action: /not_an_action',
+                'Action: /test/fibonacci',
+                'Type: test_msgs/action/Fibonacci',
                 'Action clients: 0',
-                'Action servers: 0',
+                'Action servers: 1',
             ],
             text=action_command.output,
-            strict=False
+            strict=True
         )
 
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
@@ -307,6 +317,34 @@ class TestROS2ActionCLI(unittest.TestCase):
         assert action_command.exit_code == launch_testing.asserts.EXIT_OK
         assert launch_testing.tools.expect_output(
             expected_lines=['test_msgs/action/Fibonacci'],
+            text=action_command.output, strict=True
+        )
+
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
+    def test_type_relative_name(self):
+        with self.launch_action_command(arguments=['type', 'test/fibonacci']) as action_command:
+            assert action_command.wait_for_shutdown(timeout=10)
+        assert action_command.exit_code == launch_testing.asserts.EXIT_OK
+        assert launch_testing.tools.expect_output(
+            expected_lines=['test_msgs/action/Fibonacci'],
+            text=action_command.output, strict=True
+        )
+
+    def test_type_nonexistent_action(self):
+        with self.launch_action_command(arguments=['type', '/not_an_action']) as action_command:
+            assert action_command.wait_for_shutdown(timeout=10)
+        assert action_command.exit_code != launch_testing.asserts.EXIT_OK
+        assert "Unknown action '/not_an_action'" in action_command.output
+
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
+    def test_list_no_daemon(self):
+        with self.launch_action_command(
+            arguments=['list', '--no-daemon', '--spin-time', '2']
+        ) as action_command:
+            assert action_command.wait_for_shutdown(timeout=10)
+        assert action_command.exit_code == launch_testing.asserts.EXIT_OK
+        assert launch_testing.tools.expect_output(
+            expected_lines=['/test/fibonacci'],
             text=action_command.output, strict=True
         )
 

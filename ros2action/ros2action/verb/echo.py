@@ -28,6 +28,7 @@ from rclpy.type_support import MsgT
 
 from ros2action.api import action_name_completer
 from ros2action.api import action_type_completer
+from ros2action.api import get_absolute_action_name
 from ros2action.api import get_action_class
 from ros2action.verb import VerbExtension
 
@@ -127,6 +128,8 @@ class EchoVerb(VerbExtension):
         else:
             # By default, output all the action interfaces.
             output_interface_list.update([interface.value for interface in ActionInterfaces])
+
+        args.action_name = get_absolute_action_name(args.action_name)
 
         if args.action_type is None:
             with NodeStrategy(args) as node:
