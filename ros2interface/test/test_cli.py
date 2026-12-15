@@ -593,6 +593,52 @@ class TestROS2InterfaceCLI(unittest.TestCase):
             strict=True
         )
 
+    def test_proto_message(self):
+        with self.launch_interface_command(
+            arguments=['proto', 'test_msgs/msg/Strings', '--no-quotes']
+        ) as interface_command:
+            assert interface_command.wait_for_shutdown(timeout=5)
+        assert interface_command.exit_code == launch_testing.asserts.EXIT_OK
+        assert "string_value: ''" in interface_command.output.splitlines()
+
+    def test_proto_invalid_name(self):
+        with self.launch_interface_command(
+            arguments=['proto', 'test_msgs/Strings']
+        ) as interface_command:
+            assert interface_command.wait_for_shutdown(timeout=5)
+        assert interface_command.exit_code == 1
+        assert launch_testing.tools.expect_output(
+            expected_lines=[
+                "Invalid name 'test_msgs/Strings'. Expected three parts separated by '/'"],
+            text=interface_command.output,
+            strict=True
+        )
+
+    def test_proto_not_a_package(self):
+        with self.launch_interface_command(
+            arguments=['proto', 'not_a_package/msg/String']
+        ) as interface_command:
+            assert interface_command.wait_for_shutdown(timeout=5)
+        assert interface_command.exit_code == 1
+        assert launch_testing.tools.expect_output(
+            expected_lines=["Unknown package 'not_a_package'"],
+            text=interface_command.output,
+            strict=True
+        )
+
+    def test_proto_not_an_interface(self):
+        with self.launch_interface_command(
+            arguments=['proto', 'test_msgs/msg/NotAMessageTypeName']
+        ) as interface_command:
+            assert interface_command.wait_for_shutdown(timeout=5)
+        assert interface_command.exit_code == 1
+        assert launch_testing.tools.expect_output(
+            expected_lines=[
+                "Interface 'msg/NotAMessageTypeName' not found in package 'test_msgs'"],
+            text=interface_command.output,
+            strict=True
+        )
+
 
 @pytest.mark.parametrize('line_text', [
     '#',
