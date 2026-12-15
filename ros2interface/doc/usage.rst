@@ -87,6 +87,9 @@ List the packages that provide at least one interface:
       tf2_msgs
       turtlesim_msgs
 
+These options can be combined: ``ros2 interface packages -m -s`` lists the
+packages that provide messages or services.
+
 package
 -------
 
@@ -95,14 +98,14 @@ List the interfaces of one package:
 .. code-block:: console
 
    $ ros2 interface package turtlesim_msgs
-   turtlesim_msgs/srv/SetPen
-   turtlesim_msgs/srv/Kill
-   turtlesim_msgs/srv/TeleportAbsolute
-   turtlesim_msgs/msg/Pose
    turtlesim_msgs/action/RotateAbsolute
    turtlesim_msgs/msg/Color
-   turtlesim_msgs/srv/TeleportRelative
+   turtlesim_msgs/msg/Pose
+   turtlesim_msgs/srv/Kill
+   turtlesim_msgs/srv/SetPen
    turtlesim_msgs/srv/Spawn
+   turtlesim_msgs/srv/TeleportAbsolute
+   turtlesim_msgs/srv/TeleportRelative
 
 ``-m``, ``--only-msgs``, ``-s``, ``--only-srvs``, ``-a``, ``--only-actions``
    Only list the messages, services or actions of the package.
@@ -111,9 +114,9 @@ List the interfaces of one package:
    .. code-block:: console
 
       $ ros2 interface package -m -a turtlesim_msgs
-      turtlesim_msgs/msg/Pose
-      turtlesim_msgs/msg/Color
       turtlesim_msgs/action/RotateAbsolute
+      turtlesim_msgs/msg/Color
+      turtlesim_msgs/msg/Pose
 
 An unknown package is reported as an error:
 
