@@ -185,7 +185,7 @@ An unknown package is reported as an error:
 .. code-block:: console
 
    $ ros2 pkg prefix nope
-   Package not found
+   Package 'nope' not found
 
 xml
 ---
@@ -205,6 +205,7 @@ Print the ``package.xml`` of a package:
 
 ``-t TAG``, ``--tag TAG``
    Only print the text of the given tag, once per occurrence.
+   A tag that contains other tags is printed as XML.
    Nested tags are written as a path.
 
    .. code-block:: console
@@ -220,6 +221,11 @@ Print the ``package.xml`` of a package:
       rclcpp_action
       std_srvs
       turtlesim_msgs
+
+      $ ros2 pkg xml turtlesim -t export
+      <export>
+        <build_type>ament_cmake</build_type>
+      </export>
 
       $ ros2 pkg xml turtlesim -t export/build_type
       ament_cmake
