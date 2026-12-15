@@ -22,7 +22,7 @@ from ros2doctor.api import Report
 
 
 class ActionReport(DoctorReport):
-    """Report service related information."""
+    """Report action related information."""
 
     def category(self) -> Literal['action']:
         return 'action'
@@ -38,10 +38,10 @@ class ActionReport(DoctorReport):
                 return report
 
             for action_name in to_be_reported:
-                clients, server = get_action_clients_and_servers(node=node,
-                                                                 action_name=action_name)
+                clients, servers = get_action_clients_and_servers(node=node,
+                                                                  action_name=action_name)
                 report.add_to_report('action', action_name)
-                report.add_to_report('action server count', len(clients))
-                report.add_to_report('action client count', len(server))
+                report.add_to_report('action server count', len(servers))
+                report.add_to_report('action client count', len(clients))
 
         return report
