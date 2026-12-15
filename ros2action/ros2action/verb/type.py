@@ -19,7 +19,7 @@ from ros2cli.node.strategy import NodeStrategy
 
 
 class TypeVerb(VerbExtension):
-    """Print a action's type."""
+    """Print an action's type."""
 
     def add_arguments(self, parser, cli_name):
         arg = parser.add_argument(
