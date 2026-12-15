@@ -36,7 +36,8 @@ How it works
 
 While it waits, ``ros2 run`` forwards ``SIGINT`` and ``SIGTERM`` to the
 executable, so stopping ``ros2 run`` also stops the executable.
-When the executable exits, ``ros2 run`` exits with the same code.
+When the executable exits, ``ros2 run`` exits with the same code, or with
+``128 + N`` if the executable was killed by signal ``N``.
 
 ``ros2 run`` starts one executable.
 To start several nodes at once, with their configuration, use

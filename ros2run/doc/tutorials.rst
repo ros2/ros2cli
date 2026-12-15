@@ -58,7 +58,7 @@ to stop the simulator:
 
 .. code-block:: console
 
-   ^C[ros2run]: Received signal:  Interrupt
+   ^C[ros2run]: Received signal: Interrupt
    [INFO] [1796939241.242756900] [rclcpp]: signal_handler(signum=2)
 
 Debugging a node
