@@ -49,7 +49,7 @@ def wait_for(predicate, timeout, period=0.1):
       in seconds.
     :return: predicate result
     """
-    if timeout < 0:
+    if timeout <= 0:
         timeout = float('+inf')
     deadline = time.time() + timeout
     while not predicate():
