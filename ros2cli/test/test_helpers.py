@@ -23,7 +23,7 @@ from ros2cli.helpers import check_discovery_configuration
 
 
 def test_check_discovery_configuration_off_without_peers():
-    """Test warning is shown when ROS_AUTOMATIC_DISCOVERY_RANGE=OFF without ROS_STATIC_PEERS."""
+    """Test warning is shown when ROS_AUTOMATIC_DISCOVERY_RANGE=OFF."""
     # Reset the module-level flag
     ros2cli.helpers._discovery_warning_shown = False
 
@@ -42,13 +42,12 @@ def test_check_discovery_configuration_off_without_peers():
 
     output = stderr_capture.getvalue()
     assert 'Warning: ROS_AUTOMATIC_DISCOVERY_RANGE=OFF' in output
-    assert 'No discovery mechanism is available' in output
-    assert 'ROS_STATIC_PEERS' in output
+    assert 'ROS_STATIC_PEERS is ignored' in output
     assert 'LOCALHOST or SUBNET' in output
 
 
 def test_check_discovery_configuration_off_with_peers():
-    """Test no warning when ROS_AUTOMATIC_DISCOVERY_RANGE=OFF with ROS_STATIC_PEERS set."""
+    """Test warning is shown with ROS_STATIC_PEERS set, because peers are ignored in OFF."""
     # Reset the module-level flag
     ros2cli.helpers._discovery_warning_shown = False
 
@@ -64,7 +63,8 @@ def test_check_discovery_configuration_off_with_peers():
             check_discovery_configuration()
 
     output = stderr_capture.getvalue()
-    assert output == '', 'Expected no warning output'
+    assert 'Warning: ROS_AUTOMATIC_DISCOVERY_RANGE=OFF' in output
+    assert 'ROS_STATIC_PEERS is ignored' in output
 
 
 def test_check_discovery_configuration_off_with_empty_peers():
