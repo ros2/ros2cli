@@ -81,7 +81,10 @@ def serve(server: LocalXMLRPCServer, *, timeout: float = 2 * 60 * 60):
     node_args = argparse.Namespace(
         node_name_suffix=f'_daemon_{ros_domain_id}_{uuid.uuid4().hex}',
         start_parameter_services=False,
-        start_type_description_service=False)
+        start_type_description_service=False,
+        # The daemon logs each request; keep these messages out of /rosout,
+        # where they would show in `ros2 log watch` and rqt_console.
+        enable_rosout=False)
     with NetworkAwareNode(node_args) as node:
         daemon_logger = node.get_logger()
         functions = [
