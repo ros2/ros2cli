@@ -282,6 +282,24 @@ class EchoVerb(VerbExtension):
                 line_end = '---\n'
             else:
                 line_end = ''
+            if self.csv:
+                if hasattr(submsg, '__slots__'):
+                    to_print = message_to_csv(
+                        submsg,
+                        truncate_length=self.truncate_length,
+                        no_arr=self.no_arr,
+                        no_str=self.no_str)
+                else:
+                    # a primitive or an array selected with --field
+                    to_print = _value_to_csv(submsg)
+                if self.include_message_info:
+                    info_fields = (
+                        'source_timestamp', 'received_timestamp',
+                        'publication_sequence_number', 'reception_sequence_number')
+                    info_csv = ','.join(str(info[field]) for field in info_fields)
+                    to_print = f'{info_csv},{to_print}'
+                print(to_print)
+                continue
             if not hasattr(submsg, '__slots__'):
                 # raw
                 if self.include_message_info:
@@ -294,21 +312,6 @@ class EchoVerb(VerbExtension):
                     submsg = submsg.tolist()
                 print(submsg, end=line_end)
                 continue
-
-            if self.csv:
-                to_print = message_to_csv(
-                    submsg,
-                    truncate_length=self.truncate_length,
-                    no_arr=self.no_arr,
-                    no_str=self.no_str)
-                if self.include_message_info:
-                    info_fields = (
-                        'source_timestamp', 'received_timestamp',
-                        'publication_sequence_number', 'reception_sequence_number')
-                    info_csv = ','.join(str(info[field]) for field in info_fields)
-                    to_print = f'{info_csv},{to_print}'
-                print(to_print)
-                continue
             # yaml
             if self.include_message_info:
                 print(yaml.dump(info), end=line_end)
@@ -317,6 +320,14 @@ class EchoVerb(VerbExtension):
                     submsg, truncate_length=self.truncate_length,
                     no_arr=self.no_arr, no_str=self.no_str, flow_style=self.flow_style),
                 end=line_end)
+
+
+def _value_to_csv(value):
+    if isinstance(value, (array.array, numpy.ndarray)):
+        value = value.tolist()
+    if isinstance(value, (list, tuple)):
+        return ','.join(str(v) for v in value)
+    return str(value)
 
 
 def _expr_eval(expr):

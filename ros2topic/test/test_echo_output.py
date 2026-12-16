@@ -65,3 +65,15 @@ def test_csv_with_message_info(capsys):
     echo = make_echo(csv=True, include_message_info=True)
     echo._subscriber_callback(Point(x=1.0, y=2.0, z=3.0), INFO)
     assert capsys.readouterr().out == '1,2,3,None,1.0,2.0,3.0\n'
+
+
+def test_csv_with_primitive_field(capsys):
+    echo = make_echo(fields=['x'], csv=True)
+    echo._subscriber_callback(Point(x=1.0, y=2.0, z=3.0), INFO)
+    assert capsys.readouterr().out == '1.0\n'
+
+
+def test_csv_with_array_field_and_message_info(capsys):
+    echo = make_echo(fields=['data'], csv=True, include_message_info=True)
+    echo._subscriber_callback(Int32MultiArray(data=[10, 20, 30]), INFO)
+    assert capsys.readouterr().out == '1,2,3,None,10,20,30\n'
