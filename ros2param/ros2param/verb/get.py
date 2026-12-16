@@ -87,15 +87,24 @@ class GetVerb(VerbExtension):
             if error is not None:
                 return error
             if not args.parameter_name:
-                return None
+                return 'No parameter selected'
 
         # If only one argument provided, it is either a node name (select the
         # parameter interactively) or a parameter name (query all nodes)
         elif args.node_name is not None and not args.parameter_name:
+            node_name = get_absolute_node_name(args.node_name)
             with NodeStrategy(args) as node:
-                node_names = get_node_names(
-                    node=node, include_hidden_nodes=args.include_hidden_nodes)
-            if get_absolute_node_name(args.node_name) in [n.full_name for n in node_names]:
+                if args.node_name.startswith('/'):
+                    # parameter names can't start with '/', so this is a node name
+                    if not wait_for_node(
+                            node, node_name, args.include_hidden_nodes, args.timeout):
+                        return 'Node not found'
+                    is_node_name = True
+                else:
+                    node_names = get_node_names(
+                        node=node, include_hidden_nodes=args.include_hidden_nodes)
+                    is_node_name = node_name in [n.full_name for n in node_names]
+            if is_node_name:
                 error = self._select_parameter(args)
                 if error is not None:
                     return error
@@ -237,9 +246,9 @@ class GetVerb(VerbExtension):
         """Select interactively one parameter of ``args.node_name``."""
         with DirectNode(args) as node:
             response = call_list_parameters(
-                node=node, node_name=args.node_name)
+                node=node, node_name=args.node_name, timeout=args.service_timeout)
 
-            if response is None:
+            if response is None or not response.done():
                 return 'Unable to get parameters: service call timed out.'
 
             if response.result() is None:

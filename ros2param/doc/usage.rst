@@ -135,7 +135,8 @@ it:
 Run ``ros2 param get`` without arguments in an interactive terminal to choose
 the node and then the parameter in `fzf <https://github.com/junegunn/fzf>`_.
 With only the name of a running node, such as ``ros2 param get /turtlesim``,
-only the parameter is chosen.
+only the parameter is chosen. A name with a leading ``/`` is always taken as a
+node name, because parameter names cannot start with ``/``.
 
 A parameter that does not exist is reported:
 
