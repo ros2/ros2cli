@@ -110,8 +110,8 @@ server for it:
         Topic type: action_msgs/msg/GoalStatusArray
         ...
 
-``info`` also accepts ``--no-daemon``, ``--spin-time`` and
-``--use-sim-time`` (see the ``ros2cli`` documentation).
+``list``, ``info``, ``type`` and ``find`` also accept ``--no-daemon``,
+``--spin-time`` and ``--use-sim-time`` (see the ``ros2cli`` documentation).
 
 type
 ----
@@ -122,6 +122,13 @@ Print the type of an action:
 
    $ ros2 action type /turtle1/rotate_absolute
    turtlesim_msgs/action/RotateAbsolute
+
+An action that does not exist is reported:
+
+.. code-block:: console
+
+   $ ros2 action type /nope
+   Unknown action '/nope'
 
 find
 ----
@@ -181,23 +188,23 @@ Press ``Ctrl-C`` while the goal is running to cancel it.
 
       Feedback:
           sequence:
-      - 0
-      - 1
-      - 1
+          - 0
+          - 1
+          - 1
 
       Feedback:
           sequence:
-      - 0
-      - 1
-      - 1
-      - 2
+          - 0
+          - 1
+          - 1
+          - 2
 
       Result:
           sequence:
-      - 0
-      - 1
-      - 1
-      - 2
+          - 0
+          - 1
+          - 1
+          - 2
 
       Goal finished with status: SUCCEEDED
 

@@ -231,7 +231,7 @@ class GetVerb(VerbExtension):
 
             # If we're in multi-node mode and found no parameters
             if not args.node_name and not found_any:
-                print(f"Parameter '{args.parameter_name[0]}' not set on any node")
+                return f"Parameter '{args.parameter_name[0]}' not set on any node"
 
     def _select_parameter(self, args):
         """Select interactively one parameter of ``args.node_name``."""

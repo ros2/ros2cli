@@ -200,3 +200,13 @@ class TestVerbDelete(unittest.TestCase):
             assert param_delete_command.wait_for_shutdown(timeout=TEST_TIMEOUT)
         assert param_delete_command.exit_code != launch_testing.asserts.EXIT_OK
         assert 'Node not found' in param_delete_command.output
+
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
+    def test_verb_delete_static_param_fails(self):
+        """Test that a failed delete exits with an error."""
+        with self.launch_param_delete_command(
+            arguments=[f'{TEST_NAMESPACE}/{TEST_NODE}', 'use_sim_time']
+        ) as param_delete_command:
+            assert param_delete_command.wait_for_shutdown(timeout=TEST_TIMEOUT)
+        assert param_delete_command.exit_code != launch_testing.asserts.EXIT_OK
+        assert 'Deleting parameter failed' in param_delete_command.output

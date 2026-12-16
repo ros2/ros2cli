@@ -84,14 +84,14 @@ class ListVerb(VerbExtension):
                 if response is None:
                     print(
                         'Wait for service timed out waiting for '
-                        f'parameter services for node {node_name}')
+                        f'parameter services for node {node_name}', file=sys.stderr)
                     continue
                 elif not response.done():
                     # Future did not complete within timeout
                     print(
                         'Timed out waiting for list_parameters response '
                         f'from node {node_name} '
-                        f'(timeout: {args.service_timeout}s)')
+                        f'(timeout: {args.service_timeout}s)', file=sys.stderr)
                     continue
                 elif response.result() is None:
                     e = response.exception()

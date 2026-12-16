@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import time
+
 from lifecycle_msgs.srv import ChangeState
 from lifecycle_msgs.srv import GetAvailableTransitions
 from lifecycle_msgs.srv import GetState
@@ -43,44 +45,65 @@ def _has_lifecycle(node_name, service_names_and_types):
     return False
 
 
+def _call_services(node, service_type, service_suffix, requests, timeout=None):
+    """
+    Call a service of several nodes and wait for the responses.
+
+    :param node: the node used to call the services
+    :param service_type: the type of the services
+    :param service_suffix: the name of the service, relative to each node
+    :param requests: a dict of requests, per node name
+    :param timeout: maximum time to wait, in seconds, for the services to be
+      available and to respond (default: waits indefinitely)
+    :return: a dict of responses or exceptions, per node name
+    """
+    deadline = None if timeout is None else time.monotonic() + timeout
+
+    def remaining():
+        return None if deadline is None else max(deadline - time.monotonic(), 0.0)
+
+    clients = {
+        node_name: node.create_client(service_type, f'{node_name}/{service_suffix}')
+        for node_name in requests}
+    try:
+        futures = {}
+        # call each service as soon as it is ready
+        while True:
+            for node_name in [n for n in requests if n not in futures]:
+                if clients[node_name].service_is_ready():
+                    futures[node_name] = clients[node_name].call_async(requests[node_name])
+            if len(futures) == len(clients):
+                break
+            if deadline is not None and remaining() == 0.0:
+                raise RuntimeError(
+                    f'Timed out waiting for {service_suffix} service (timeout: {timeout}s)')
+            spin_timeout = 1.0 if deadline is None else min(1.0, remaining())
+            rclpy.spin_once(node, timeout_sec=spin_timeout)
+
+        # wait for all responses
+        for future in futures.values():
+            rclpy.spin_until_future_complete(node, future, timeout_sec=remaining())
+            if not future.done():
+                raise RuntimeError(
+                    f'Timed out waiting for {service_suffix} response (timeout: {timeout}s)')
+
+        # return the response or the exception for each node
+        return {
+            node_name: future.result() if future.result() is not None else future.exception()
+            for node_name, future in futures.items()}
+    finally:
+        for client in clients.values():
+            node.destroy_client(client)
+
+
 def call_get_states(*, node, node_names, timeout=None):
-    clients = {}
-    futures = {}
-    # create clients
-    for node_name in node_names:
-        clients[node_name] = \
-            node.create_client(GetState, f'{node_name}/get_state')
-
-    # wait until all clients have been called
-    while True:
-        for node_name in [n for n in node_names if n not in futures]:
-            # call as soon as ready
-            client = clients[node_name]
-            if client.service_is_ready():
-                request = GetState.Request()
-                future = client.call_async(request)
-                futures[node_name] = future
-
-        if len(futures) == len(clients):
-            break
-        rclpy.spin_once(node, timeout_sec=1.0)
-
-    # wait for all responses
-    for future in futures.values():
-        rclpy.spin_until_future_complete(node, future, timeout_sec=timeout)
-        if not future.done():
-            raise RuntimeError(
-                f'Timed out waiting for get_state response (timeout: {timeout}s)')
-
+    responses = _call_services(
+        node, GetState, 'get_state',
+        {node_name: GetState.Request() for node_name in node_names}, timeout)
     # return current state or exception for each node
-    states = {}
-    for node_name, future in futures.items():
-        if future.result() is not None:
-            response = future.result()
-            states[node_name] = response.current_state
-        else:
-            states[node_name] = future.exception()
-    return states
+    return {
+        node_name: response if isinstance(response, Exception) else response.current_state
+        for node_name, response in responses.items()}
 
 
 def call_get_available_transitions(*, node, states, timeout=None):
@@ -92,88 +115,33 @@ def call_get_transition_graph(*, node, states, timeout=None):
 
 
 def _call_get_transitions(node, states, service_name, timeout=None):
-    clients = {}
-    futures = {}
-    # create clients
-    for node_name in states.keys():
-        clients[node_name] = node.create_client(
-            GetAvailableTransitions, f'{node_name}/{service_name}')
-
-    # wait until all clients have been called
-    while True:
-        for node_name in [n for n in states.keys() if n not in futures]:
-            # call as soon as ready
-            client = clients[node_name]
-            if client.service_is_ready():
-                request = GetAvailableTransitions.Request()
-                future = client.call_async(request)
-                futures[node_name] = future
-
-        if len(futures) == len(clients):
-            break
-        rclpy.spin_once(node, timeout_sec=1.0)
-
-    # wait for all responses
-    for future in futures.values():
-        rclpy.spin_until_future_complete(node, future, timeout_sec=timeout)
-        if not future.done():
-            raise RuntimeError(
-                f'Timed out waiting for {service_name} response (timeout: {timeout}s)')
-
+    responses = _call_services(
+        node, GetAvailableTransitions, service_name,
+        {node_name: GetAvailableTransitions.Request() for node_name in states}, timeout)
     # return transitions from current state or exception for each node
     transitions = {}
-    for node_name, future in futures.items():
-        if future.result() is not None:
-            response = future.result()
-            transitions[node_name] = []
-            for transition_description in response.available_transitions:
-                if (
-                    states[node_name] is None or
-                    transition_description.start_state == states[node_name]
-                ):
-                    transitions[node_name].append(
-                        transition_description)
-        else:
-            transitions[node_name] = future.exception()
+    for node_name, response in responses.items():
+        if isinstance(response, Exception):
+            transitions[node_name] = response
+            continue
+        transitions[node_name] = [
+            transition_description
+            for transition_description in response.available_transitions
+            if (
+                states[node_name] is None or
+                transition_description.start_state == states[node_name]
+            )]
     return transitions
 
 
 def call_change_states(*, node, transitions, timeout=None):
-    clients = {}
-    futures = {}
-    # create clients
-    for node_name in transitions.keys():
-        clients[node_name] = node.create_client(
-            ChangeState, f'{node_name}/change_state')
-
-    # wait until all clients have been called
-    while True:
-        for node_name in [n for n in transitions.keys() if n not in futures]:
-            # call as soon as ready
-            client = clients[node_name]
-            if client.service_is_ready():
-                request = ChangeState.Request()
-                request.transition = transitions[node_name]
-                future = client.call_async(request)
-                futures[node_name] = future
-
-        if len(futures) == len(clients):
-            break
-        rclpy.spin_once(node, timeout_sec=1.0)
-
-    # wait for all responses
-    for future in futures.values():
-        rclpy.spin_until_future_complete(node, future, timeout_sec=timeout)
-        if not future.done():
-            raise RuntimeError(
-                f'Timed out waiting for change_state response (timeout: {timeout}s)')
-
+    requests = {}
+    for node_name, transition in transitions.items():
+        request = ChangeState.Request()
+        request.transition = transition
+        requests[node_name] = request
+    responses = _call_services(node, ChangeState, 'change_state', requests, timeout)
     # return success flag or exception for each node
-    results = {}
-    for node_name, future in futures.items():
-        if future.result() is not None:
-            response = future.result()
-            results[node_name] = response.success
-        else:
-            results[node_name] = future.exception()
-    return results
+    return {
+        node_name: response if isinstance(response, Exception) else response.success
+        for node_name, response in responses.items()}

@@ -26,7 +26,8 @@ from typing import Optional
 
 
 def get_ros_domain_id():
-    string = os.environ.get('ROS_DOMAIN_ID', '0')
+    # An empty ROS_DOMAIN_ID means the default domain, as in rcl.
+    string = os.environ.get('ROS_DOMAIN_ID') or '0'
     try:
         value = int(string)
         return value
@@ -95,10 +96,7 @@ def before_invocation(func, hook):
     and arbitrary positional and keyword arguments.
     """
     signature = inspect.signature(hook)
-    nargs = len(signature.parameters)
-    if inspect.ismethod(hook):
-        nargs = nargs - 1
-    if nargs > 0:
+    if len(signature.parameters) > 0:
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
             hook(func, *args, **kwargs)

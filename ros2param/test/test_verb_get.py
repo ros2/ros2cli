@@ -220,7 +220,7 @@ class TestVerbGet(unittest.TestCase):
             arguments=['nonexistent_param']
         ) as param_get_command:
             assert param_get_command.wait_for_shutdown(timeout=TEST_TIMEOUT)
-        assert param_get_command.exit_code == launch_testing.asserts.EXIT_OK
+        assert param_get_command.exit_code != launch_testing.asserts.EXIT_OK
         # Should report that parameter is not set on any node
         assert launch_testing.tools.expect_output(
             expected_lines=["Parameter 'nonexistent_param' not set on any node"],
