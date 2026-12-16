@@ -63,10 +63,19 @@ def test_color_only_on_terminal(isatty, no_color, expected):
             patch('ros2log.verb.watch.choose_qos'), \
             patch('ros2log.verb.watch.rclpy.spin'), \
             patch('ros2log.verb.watch.LogWatcher') as log_watcher, \
-            patch('ros2log.verb.watch.sys.stdout') as stdout:
-        stdout.isatty.return_value = isatty
+            patch.object(sys.stdout, 'isatty', return_value=isatty):
         assert WatchVerb().main(args=args) == 0
     assert log_watcher.call_args.kwargs['enable_color'] is expected
+
+
+def test_debug_goes_to_stderr(capsys):
+    """Test that the --debug messages are printed on stderr."""
+    node = MagicMock()
+    node.create_subscription.return_value.is_cft_enabled = True
+    LogWatcher(node, level_filter='WARN', debug=True)
+    out, err = capsys.readouterr()
+    assert out == ''
+    assert 'Content filter enabled' in err
 
 
 class TestWatchVerb(unittest.TestCase):
