@@ -47,6 +47,13 @@ warning:
    Failed modules: topic
 
 ``Failed modules`` lists the categories of the checks that failed.
+``ros2 doctor`` exits with status 1 when a check fails, and 0 otherwise, so
+it can be used in scripts:
+
+.. code-block:: console
+
+   $ ros2 doctor -ep -iw > /dev/null 2>&1 || echo "something is wrong"
+   something is wrong
 
 ``--exclude-packages`` (``-ep``) skips the ``package`` check.
 That check compares every installed package with the rosdistro index, which
@@ -85,13 +92,26 @@ Without ``ROS_DISTRO``, the ``platform`` and ``package`` checks fail:
 
    $ ros2 doctor
    /opt/ros/rolling/lib/python3.12/site-packages/ros2doctor/api/package.py: 40: UserWarning: ERROR: ROS_DISTRO is not set.
-   /opt/ros/rolling/lib/python3.12/site-packages/ros2doctor/api/package.py: 160: UserWarning: ERROR: distro packages info is not found.
+   /opt/ros/rolling/lib/python3.12/site-packages/ros2doctor/api/package.py: 164: UserWarning: ERROR: distro packages info is not found.
    /opt/ros/rolling/lib/python3.12/site-packages/ros2doctor/api/platform.py: 39: UserWarning: ERROR: ROS_DISTRO is not set.
    /opt/ros/rolling/lib/python3.12/site-packages/ros2doctor/api/platform.py: 71: UserWarning: ERROR: Missing rosdistro info. Unable to check platform.
 
    2/5 check(s) failed
 
    Failed modules: platform package
+
+A check that cannot run also fails, and the error says why.
+For example, without access to the internet:
+
+.. code-block:: console
+
+   $ ros2 doctor
+   /opt/ros/rolling/lib/python3.12/site-packages/ros2doctor/api/__init__.py: 216: UserWarning: ERROR: Fail to call PackageCheck class functions: URLError('<urlopen error [Errno -2] Name or service not known> (https://raw.githubusercontent.com/ros/rosdistro/master/index-v4.yaml)')
+   /opt/ros/rolling/lib/python3.12/site-packages/ros2doctor/api/__init__.py: 216: UserWarning: ERROR: Fail to call PlatformCheck class functions: URLError('<urlopen error [Errno -2] Name or service not known> (https://raw.githubusercontent.com/ros/rosdistro/master/index-v4.yaml)')
+
+   2/5 check(s) failed
+
+   Failed modules: package platform
 
 Printing the reports
 --------------------
