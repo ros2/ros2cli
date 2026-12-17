@@ -94,8 +94,9 @@ def daemonize(callable_, tags={}, timeout=None, debug=False):
       process. Useful for identification in the OS process
       list.
     :param timeout: optional duration, in seconds, to wait
-      for the daemon to be ready. Non-positive durations will
-      result in an indefinite wait.
+      for the daemon to be ready. Negative durations will
+      result in an indefinite wait; a duration of zero will
+      not wait.
     :param debug: if `True`, the daemon process will not be
       detached and share both `stdout` and `stderr` streams
       with its parent process.

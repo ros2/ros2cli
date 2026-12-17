@@ -43,8 +43,10 @@ def wait_for(predicate, timeout, period=0.1):
 
     :param timeout: duration, in seconds, to wait
       for the predicate to evaluate to `True`.
-      Non-positive durations will result in an
-      indefinite wait.
+      Negative durations will result in an
+      indefinite wait; a duration of zero will
+      not wait and returns the predicate's
+      current result.
     :param period: predicate evaluation period,
       in seconds.
     :return: predicate result

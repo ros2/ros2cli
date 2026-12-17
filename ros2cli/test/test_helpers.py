@@ -22,6 +22,7 @@ import pytest
 import ros2cli.helpers
 from ros2cli.helpers import before_invocation
 from ros2cli.helpers import check_discovery_configuration
+from ros2cli.helpers import wait_for
 
 
 def test_check_discovery_configuration_off_without_peers():
@@ -120,6 +121,39 @@ def test_get_ros_domain_id():
     with patch.dict(os.environ, {'ROS_DOMAIN_ID': 'abc'}):
         with pytest.raises(ValueError):
             ros2cli.helpers.get_ros_domain_id()
+
+
+@pytest.mark.parametrize('timeout', [-1, -0.5])
+def test_wait_for_negative_timeout_waits_indefinitely(timeout):
+    """Test negative timeouts wait until the predicate is ready."""
+    results = iter([False, False, True])
+
+    def ready():
+        return next(results, True)
+
+    assert wait_for(ready, timeout, period=0.001) is True
+
+
+def test_wait_for_zero_timeout_does_not_wait():
+    """Test a zero timeout returns the current result without waiting."""
+    results = iter([False, False, True])
+
+    def ready():
+        return next(results, True)
+
+    # The predicate only becomes ready on the third poll, which a
+    # zero timeout must never reach.
+    assert wait_for(ready, 0, period=0.001) is False
+
+
+def test_wait_for_positive_timeout_expires():
+    """Test a positive timeout returns False if never ready."""
+    assert wait_for(lambda: False, 0.01, period=0.001) is False
+
+
+def test_wait_for_already_ready():
+    """Test wait_for returns True at once when the predicate holds."""
+    assert wait_for(lambda: True, 0, period=0.001) is True
 
 
 def test_daemon_port():

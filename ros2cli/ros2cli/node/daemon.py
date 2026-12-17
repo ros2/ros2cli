@@ -96,8 +96,9 @@ def shutdown_daemon(args, timeout=None):
 
     :param args: `DaemonNode` arguments namespace.
     :param timeout: optional duration, in seconds, to wait
-      until the daemon node is fully shut down. Non-positive
-      durations will result in an indefinite wait.
+      until the daemon node is fully shut down. Negative
+      durations will result in an indefinite wait; a duration
+      of zero will not wait.
     :return: `True` if the daemon was shut down,
       `False` if it was already shut down.
     :raises: if it fails to shutdown the daemon.
@@ -132,8 +133,9 @@ def spawn_daemon(args, timeout=None, debug=False, inactivity_timeout=2 * 60 * 60
 
     :param args: `DaemonNode` arguments namespace.
     :param timeout: optional duration, in seconds, to wait
-      until the daemon node is ready. Non-positive
-      durations will result in an indefinite wait.
+      until the daemon node is ready. Negative
+      durations will result in an indefinite wait; a duration
+      of zero will not wait.
     :param debug: if `True`, the daemon process will output
       to the current `stdout` and `stderr` streams.
     :param inactivity_timeout: duration, in seconds, of inactivity
