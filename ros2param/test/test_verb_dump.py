@@ -99,7 +99,8 @@ def generate_test_description(rmw_implementation):
         executable=sys.executable,
         name=TEST_NODE,
         namespace=TEST_NAMESPACE,
-        arguments=[path_to_parameter_node_script],
+        # A parameter without a value must be left out of the dump.
+        arguments=[path_to_parameter_node_script, '--with-unset'],
     )
 
     return LaunchDescription([

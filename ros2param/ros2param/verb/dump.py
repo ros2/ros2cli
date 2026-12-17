@@ -105,6 +105,9 @@ class DumpVerb(VerbExtension):
 
             # create dictionary with parameter names and values
             for param_name, pval in zip(parameter_names, parameter_values):
+                # A parameter that is not set has no value to write; "null" does not load back.
+                if pval is None:
+                    continue
                 self.insert_dict(
                     yaml_output[node_name.full_name]['ros__parameters'], param_name, pval)
 
