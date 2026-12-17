@@ -12,7 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import sys
 from typing import Optional
+
+import rclpy
 
 from ros2cli.helpers import check_discovery_configuration
 from ros2cli.node.daemon import add_arguments as add_daemon_node_arguments
@@ -33,7 +36,8 @@ class NodeStrategy:
         if use_daemon and is_daemon_running(args):
             self._daemon_node = DaemonNode(args)
             self._direct_node = None
-            if not self._daemon_node.connected:
+            if not self._daemon_node.connected or \
+                    not _uses_same_rmw(self._daemon_node):
                 self._direct_node = DirectNode(args, node_name=node_name)
                 self._daemon_node = None
         else:
@@ -76,6 +80,18 @@ class NodeStrategy:
             self._direct_node.__exit__(exc_type, exc_value, traceback)
         if self._daemon_node:
             self._daemon_node.__exit__(exc_type, exc_value, traceback)
+
+
+def _uses_same_rmw(daemon_node):
+    daemon_rmw = daemon_node.rmw_implementation
+    rmw = rclpy.get_rmw_implementation_identifier()
+    if daemon_rmw is None or daemon_rmw == rmw:
+        return True
+    print(
+        f'Warning: the ros2 daemon uses {daemon_rmw}, not {rmw}, so it is not used. '
+        'Run `ros2 daemon stop` to restart it with the current RMW implementation.',
+        file=sys.stderr)
+    return False
 
 
 def add_arguments(parser):
