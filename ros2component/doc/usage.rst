@@ -20,11 +20,11 @@ List the component types installed, grouped by package:
 .. code-block:: console
 
    $ ros2 component types
-   image_tools
-     image_tools::Cam2Image
-     image_tools::ShowImage
-   robot_state_publisher
-     robot_state_publisher::RobotStatePublisher
+   action_tutorials_cpp
+     action_tutorials_cpp::FibonacciActionClient
+     action_tutorials_cpp::FibonacciActionServer
+   composition
+     composition::Talker
    ...
 
 ``package_name``

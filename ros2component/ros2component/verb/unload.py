@@ -15,6 +15,7 @@
 from ros2cli.node.strategy import add_arguments
 from ros2cli.node.strategy import NodeStrategy
 
+from ros2component.api import _capitalize_first
 from ros2component.api import container_node_name_completer
 from ros2component.api import find_container_node_names
 from ros2component.api import unload_component_from_container
@@ -56,7 +57,7 @@ class UnloadVerb(VerbExtension):
             ):
                 if error:
                     return "Failed to unload component {} from '{}' container node\n    {}".format(
-                        uid, args.container_node_name, reason.capitalize()
+                        uid, args.container_node_name, _capitalize_first(reason)
                     )
                 if not args.quiet:
                     print("Unloaded component {} from '{}' container node".format(
