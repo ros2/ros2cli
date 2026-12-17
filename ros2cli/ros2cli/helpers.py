@@ -43,13 +43,15 @@ def wait_for(predicate, timeout, period=0.1):
 
     :param timeout: duration, in seconds, to wait
       for the predicate to evaluate to `True`.
-      Non-positive durations will result in an
-      indefinite wait.
+      Negative durations will result in an
+      indefinite wait; a duration of zero will
+      not wait and returns the predicate's
+      current result.
     :param period: predicate evaluation period,
       in seconds.
     :return: predicate result
     """
-    if timeout <= 0:
+    if timeout < 0:
         timeout = float('+inf')
     deadline = time.time() + timeout
     while not predicate():
@@ -96,10 +98,7 @@ def before_invocation(func, hook):
     and arbitrary positional and keyword arguments.
     """
     signature = inspect.signature(hook)
-    nargs = len(signature.parameters)
-    if inspect.ismethod(hook):
-        nargs = nargs - 1
-    if nargs > 0:
+    if len(signature.parameters) > 0:
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
             hook(func, *args, **kwargs)
