@@ -303,3 +303,20 @@ class TestVerbGet(unittest.TestCase):
         assert 'bool_param' in output
         assert 'nonexistent_param' in output
         assert 'not available on node' in output
+
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
+    def test_verb_get_node_name_only(self):
+        """
+        Test getting with only the name of a running node.
+
+        The parameter is selected interactively, which needs a TTY, so the
+        command fails here instead of looking for a parameter with the node name.
+        """
+        with self.launch_param_get_command(
+            arguments=[f'{TEST_NAMESPACE}/{TEST_NODE1}']
+        ) as param_get_command:
+            assert param_get_command.wait_for_shutdown(timeout=TEST_TIMEOUT)
+        assert param_get_command.exit_code != launch_testing.asserts.EXIT_OK
+        output = param_get_command.output
+        assert 'No parameter selected' in output
+        assert 'not set on any node' not in output
