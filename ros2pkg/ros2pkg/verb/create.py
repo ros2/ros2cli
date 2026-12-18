@@ -160,6 +160,13 @@ class CreateVerb(VerbExtension):
             test_dependencies = ['ament_copyright', 'ament_flake8', 'ament_mypy', 'ament_pep257',
                                  'ament_xmllint', 'python3-pytest']
 
+        if args.build_type == 'ament_python':
+            # Both names become Python module names in the console script entry point.
+            if '-' in args.package_name:
+                return 'Use underscores instead of hyphens in the ament_python package name.'
+            if node_name and '-' in node_name:
+                return 'Use underscores instead of hyphens in the ament_python node name.'
+
         if args.build_type == 'ament_python' and args.package_name == 'test':
             # If the package name is 'test', there will be a conflict between
             # the directory the source code for the package goes in and the

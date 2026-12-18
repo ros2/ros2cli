@@ -346,6 +346,26 @@ class TestROS2PkgCLI(unittest.TestCase):
             assert root.find('depend').text == 'ros2pkg'
             assert root.find('.//build_type').text == 'cmake'
 
+    def test_create_ament_python_rejects_hyphens(self):
+        for package, node, invalid_name in (
+            ('test-pkg', 'test_node', 'package name'),
+            ('test_pkg', 'test-node', 'node name'),
+        ):
+            with self.subTest(package=package, node=node), tempfile.TemporaryDirectory() as tmpdir:
+                with self.launch_pkg_command(
+                    arguments=[
+                        'create', package, '--build-type', 'ament_python',
+                        '--node-name', node, '--license', 'Apache-2.0',
+                        '--maintainer-name', 'Jane Doe',
+                        '--maintainer-email', 'jane@example.com',
+                    ], cwd=tmpdir
+                ) as pkg_command:
+                    assert pkg_command.wait_for_shutdown(timeout=5)
+                assert pkg_command.exit_code == 1
+                assert invalid_name in pkg_command.output
+                assert 'hyphen' in pkg_command.output
+                assert not os.path.exists(os.path.join(tmpdir, package))
+
     def test_create_package_ament_python_special_characters(self):
         description = 'A test package dummy description\r\non two lines ' + special_characters
         package_license = 'Apache-2.0 ' + special_characters
