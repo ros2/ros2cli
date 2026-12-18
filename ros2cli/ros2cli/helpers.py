@@ -37,6 +37,16 @@ def get_ros_domain_id():
         )
 
 
+def is_security_enabled() -> bool:
+    """
+    Check whether ROS 2 security is enabled for this process.
+
+    This mirrors rcl, which enables security only when the
+    ``ROS_SECURITY_ENABLE`` environment variable is exactly ``true``.
+    """
+    return os.environ.get('ROS_SECURITY_ENABLE', '') == 'true'
+
+
 def wait_for(predicate, timeout, period=0.1):
     """
     Wait for a predicate to evaluate to `True`.

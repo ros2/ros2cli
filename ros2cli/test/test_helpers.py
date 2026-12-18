@@ -22,6 +22,7 @@ import pytest
 import ros2cli.helpers
 from ros2cli.helpers import before_invocation
 from ros2cli.helpers import check_discovery_configuration
+from ros2cli.helpers import is_security_enabled
 
 
 def test_check_discovery_configuration_off_without_peers():
@@ -236,3 +237,20 @@ def test_before_invocation_function_and_callable_object_hooks():
         ('full', 'work', (4,), {}),
         ('callable', 'work', (5,), {}),
     ]
+
+
+@pytest.mark.parametrize('value,expected', [
+    ('true', True),
+    # rcl compares the value exactly, so these do not enable security.
+    ('True', False),
+    ('1', False),
+    ('false', False),
+    ('', False),
+    (None, False),
+])
+def test_is_security_enabled(monkeypatch, value, expected):
+    if value is None:
+        monkeypatch.delenv('ROS_SECURITY_ENABLE', raising=False)
+    else:
+        monkeypatch.setenv('ROS_SECURITY_ENABLE', value)
+    assert is_security_enabled() is expected
