@@ -148,8 +148,10 @@ def check_discovery_configuration():
     """
     Check for invalid ROS discovery configuration and print warning if needed.
 
-    Warns when ROS_AUTOMATIC_DISCOVERY_RANGE=OFF is set without ROS_STATIC_PEERS,
-    which results in no discovery mechanism being available.
+    Warns when ROS_AUTOMATIC_DISCOVERY_RANGE=OFF, which disables discovery.
+    ROS_STATIC_PEERS is ignored in that mode, so setting it does not make
+    the configuration work; the range has to be LOCALHOST or SUBNET for
+    static peers to be considered.
 
     The warning is only shown once per process to avoid duplicate warnings
     when multiple nodes are created.
@@ -161,15 +163,13 @@ def check_discovery_configuration():
         return
 
     discovery_range = os.environ.get('ROS_AUTOMATIC_DISCOVERY_RANGE', '')
-    static_peers = os.environ.get('ROS_STATIC_PEERS', '')
 
-    if discovery_range == 'OFF' and not static_peers.strip():
+    if discovery_range == 'OFF':
         print(
-            'Warning: ROS_AUTOMATIC_DISCOVERY_RANGE=OFF with no ROS_STATIC_PEERS configured.\n'
-            'No discovery mechanism is available. Results will be empty.\n'
-            'Either:\n'
-            '  - Set ROS_STATIC_PEERS to specify peers explicitly, or\n'
-            '  - Change ROS_AUTOMATIC_DISCOVERY_RANGE to LOCALHOST or SUBNET',
+            'Warning: ROS_AUTOMATIC_DISCOVERY_RANGE=OFF, so no other nodes will be '
+            'discovered.\n'
+            'ROS_STATIC_PEERS is ignored while the range is OFF.\n'
+            'Change ROS_AUTOMATIC_DISCOVERY_RANGE to LOCALHOST or SUBNET to use discovery.',
             file=sys.stderr
         )
         _discovery_warning_shown = True
