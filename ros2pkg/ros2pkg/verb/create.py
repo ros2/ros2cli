@@ -161,11 +161,13 @@ class CreateVerb(VerbExtension):
                                  'ament_xmllint', 'python3-pytest']
 
         if args.build_type == 'ament_python':
-            # Both names become Python module names in the console script entry point.
+            # Package, node and library names must be usable in Python import statements.
             if '-' in args.package_name:
                 return 'Use underscores instead of hyphens in the ament_python package name.'
             if node_name and '-' in node_name:
                 return 'Use underscores instead of hyphens in the ament_python node name.'
+            if library_name and '-' in library_name:
+                return 'Use underscores instead of hyphens in the ament_python library name.'
 
         if args.build_type == 'ament_python' and args.package_name == 'test':
             # If the package name is 'test', there will be a conflict between
