@@ -25,6 +25,13 @@ def _is_action_status_topic(topic_name, action_name):
     return action_name + '/_action/status' == topic_name
 
 
+def get_absolute_action_name(action_name):
+    """Return the action name with a leading ``/``."""
+    if not action_name or action_name.startswith('/'):
+        return action_name
+    return '/' + action_name
+
+
 def get_action_clients_and_servers(*, node, action_name):
     action_clients = []
     action_servers = []

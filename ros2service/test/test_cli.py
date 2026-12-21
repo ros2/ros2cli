@@ -204,6 +204,24 @@ class TestROS2ServiceCLI(unittest.TestCase):
         )
 
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
+    def test_list_hidden_command_option(self):
+        with self.launch_service_command(
+            arguments=['--include-hidden-services', 'list']
+        ) as service_command:
+            assert service_command.wait_for_shutdown(timeout=10)
+        assert service_command.exit_code == launch_testing.asserts.EXIT_OK
+        assert launch_testing.tools.expect_output(
+            expected_lines=itertools.chain(
+                ['/my_ns/_echo'],
+                self.get_expected_builtin_services('/my_ns/_hidden_echo_server'),
+                ['/my_ns/echo'],
+                self.get_expected_builtin_services('/my_ns/echo_server'),
+            ),
+            text=service_command.output,
+            strict=True
+        )
+
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
     def test_list_with_types(self):
         with self.launch_service_command(arguments=['list', '-t']) as service_command:
             assert service_command.wait_for_shutdown(timeout=10)
@@ -243,6 +261,19 @@ class TestROS2ServiceCLI(unittest.TestCase):
     def test_find_hidden(self):
         with self.launch_service_command(
             arguments=['find', '--include-hidden-services', 'test_msgs/srv/BasicTypes']
+        ) as service_command:
+            assert service_command.wait_for_shutdown(timeout=10)
+        assert service_command.exit_code == launch_testing.asserts.EXIT_OK
+        assert launch_testing.tools.expect_output(
+            expected_lines=['/my_ns/_echo', '/my_ns/echo'],
+            text=service_command.output,
+            strict=True
+        )
+
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
+    def test_find_hidden_command_option(self):
+        with self.launch_service_command(
+            arguments=['--include-hidden-services', 'find', 'test_msgs/srv/BasicTypes']
         ) as service_command:
             assert service_command.wait_for_shutdown(timeout=10)
         assert service_command.exit_code == launch_testing.asserts.EXIT_OK

@@ -245,7 +245,7 @@ class TestROS2LifecycleCLI(unittest.TestCase):
             assert lifecycle_command.wait_for_shutdown(timeout=20)
         assert lifecycle_command.exit_code == 1
         assert launch_testing.tools.expect_output(
-            expected_lines=['Node not found'],
+            expected_lines=["Node '/_hidden_test_lifecycle_node' not found"],
             text=lifecycle_command.output,
             strict=True
         )
@@ -277,6 +277,22 @@ class TestROS2LifecycleCLI(unittest.TestCase):
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
     def test_list_all_lifecycle_nodes(self):
         with self.launch_lifecycle_command(arguments=['nodes', '-a']) as lifecycle_command:
+            assert lifecycle_command.wait_for_shutdown(timeout=20)
+        assert lifecycle_command.exit_code == launch_testing.asserts.EXIT_OK
+        assert launch_testing.tools.expect_output(
+            expected_lines=[
+                '/_hidden_test_lifecycle_node',
+                '/test_lifecycle_node'
+            ],
+            text=lifecycle_command.output,
+            strict=True
+        )
+
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
+    def test_list_all_lifecycle_nodes_include_hidden_nodes(self):
+        with self.launch_lifecycle_command(
+            arguments=['nodes', '--include-hidden-nodes']
+        ) as lifecycle_command:
             assert lifecycle_command.wait_for_shutdown(timeout=20)
         assert lifecycle_command.exit_code == launch_testing.asserts.EXIT_OK
         assert launch_testing.tools.expect_output(
@@ -332,7 +348,7 @@ class TestROS2LifecycleCLI(unittest.TestCase):
             assert lifecycle_command.wait_for_shutdown(timeout=20)
         assert lifecycle_command.exit_code == 1
         assert launch_testing.tools.expect_output(
-            expected_lines=['Node not found'],
+            expected_lines=["Node '/nonexistent_test_lifecycle_node' not found"],
             text=lifecycle_command.stderr,
             strict=True
         )
@@ -346,7 +362,7 @@ class TestROS2LifecycleCLI(unittest.TestCase):
             assert lifecycle_command.wait_for_shutdown(timeout=20)
         assert lifecycle_command.exit_code == 1
         assert launch_testing.tools.expect_output(
-            expected_lines=['Node not found'],
+            expected_lines=["Node '/_hidden_test_lifecycle_node' not found"],
             text=lifecycle_command.stderr,
             strict=True
         )
@@ -360,7 +376,7 @@ class TestROS2LifecycleCLI(unittest.TestCase):
             assert lifecycle_command.wait_for_shutdown(timeout=20)
         assert lifecycle_command.exit_code == 1
         assert launch_testing.tools.expect_output(
-            expected_lines=['Node not found'],
+            expected_lines=["Node '/nonexistent_test_lifecycle_node' not found"],
             text=lifecycle_command.output,
             strict=True
         )
@@ -373,7 +389,7 @@ class TestROS2LifecycleCLI(unittest.TestCase):
             assert lifecycle_command.wait_for_shutdown(timeout=20)
         assert lifecycle_command.exit_code == 1
         assert launch_testing.tools.expect_output(
-            expected_lines=['Node not found'],
+            expected_lines=["Node '/_hidden_test_lifecycle_node' not found"],
             text=lifecycle_command.output,
             strict=False
         )

@@ -31,7 +31,7 @@ def test_arguments_parser():
 
 
 def test_default_arguments(test_arguments_parser):
-    args = test_arguments_parser.parse_args()
+    args = test_arguments_parser.parse_args([])
     assert not args.use_sim_time
     assert DEFAULT_TIMEOUT == args.spin_time
 

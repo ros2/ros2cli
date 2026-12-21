@@ -90,7 +90,7 @@ class EchoVerb(VerbExtension):
             '--no-str', action='store_true', help="Don't print string fields of messages")
         parser.add_argument(
             '--flow-style', action='store_true',
-            help='Print collections in the block style (not available with csv format)')
+            help='Print collections in the flow style (not available with csv format)')
         add_qos_arguments(parser, 'service introspection', 'services_default')
 
     def main(self, *, args):
@@ -141,7 +141,8 @@ class EchoVerb(VerbExtension):
                 while executor.context.ok():
                     if not have_printed_warning and sub.get_publisher_count() < 1:
                         print(f"No publishers on topic '{event_topic_name}'; "
-                              'is service introspection on the client or server enabled?')
+                              'is service introspection on the client or server enabled?',
+                              file=sys.stderr)
                         have_printed_warning = True
                     executor.spin_once()
             finally:
