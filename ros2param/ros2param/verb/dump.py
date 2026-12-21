@@ -49,6 +49,10 @@ class DumpVerb(VerbExtension):
             '--service-timeout', metavar='N', type=float,
             help='Maximum time to wait for service response in seconds '
                  '(default: waits indefinitely)')
+        parser.add_argument(
+            '--include-unset', action='store_true',
+            help='Write parameters that are not set as null; '
+                 'the output then cannot be loaded back')
 
     def insert_dict(self, dictionary, key, value):
         split = key.split(PARAMETER_SEPARATOR_STRING, 1)
@@ -104,12 +108,17 @@ class DumpVerb(VerbExtension):
             parameter_values = [get_value(parameter_value=i) for i in response.values]
 
             # create dictionary with parameter names and values
+            unset_names = []
             for param_name, pval in zip(parameter_names, parameter_values):
-                # A parameter that is not set has no value to write; "null" does not load back.
-                if pval is None:
+                # A parameter that is not set has no value to write, and "null" does not
+                # load back, so list it as a comment unless asked for the null.
+                if pval is None and not args.include_unset:
+                    unset_names.append(param_name)
                     continue
                 self.insert_dict(
                     yaml_output[node_name.full_name]['ros__parameters'], param_name, pval)
 
-            print(yaml.dump(yaml_output, default_flow_style=False))
+            output = yaml.dump(yaml_output, default_flow_style=False)
+            output += ''.join(f'    # not set: {name}\n' for name in unset_names)
+            print(output)
             return
