@@ -16,12 +16,15 @@ from argparse import ArgumentParser
 import socket
 import threading
 import time
+from unittest import mock
 
 import pytest
 
 from ros2doctor.verb.hello import HelloMulticastUDPReceiver
+from ros2doctor.verb.hello import HelloSubscriber
 from ros2doctor.verb.hello import HelloVerb
 from ros2doctor.verb.hello import SummaryTable
+from std_msgs.msg import String
 
 
 def _parser():
@@ -103,3 +106,48 @@ def test_receiver_ignores_messages_without_hostname():
         assert summary._receive == {'otherhost': 1}
     finally:
         receiver.shutdown()
+
+
+def test_receiver_counts_same_host_messages():
+    port = _free_port()
+    hostname = socket.gethostname()
+    summary = SummaryTable()
+    receiver = HelloMulticastUDPReceiver(summary, port=port, timeout=0.5)
+    thread = threading.Thread(target=receiver.recv, daemon=True)
+    try:
+        thread.start()
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sender:
+            sender.sendto(f"hello, it's me {hostname}".encode('utf-8'), ('127.0.0.1', port))
+            sender.sendto(b"hello, it's me otherhost", ('127.0.0.1', port))
+        thread.join(timeout=2.0)
+        assert not thread.is_alive()
+        assert summary._receive == {hostname: 1, 'otherhost': 1}
+    finally:
+        receiver.shutdown()
+
+
+def test_subscriber_counts_same_host_and_other_host_messages():
+    hostname = 'local-host'
+    summary = SummaryTable()
+    subscriber = HelloSubscriber(mock.MagicMock(), '/canyouhearme', summary)
+    with mock.patch('socket.gethostname', return_value=hostname):
+        subscriber._callback(String(data=f"hello, it's me {hostname}"))
+        subscriber._callback(String(data="hello, it's me otherhost"))
+        subscriber._callback(String(data='   '))
+    assert summary._sub == {hostname: 1, 'otherhost': 1}
+
+
+def test_summary_table_wait_for_local_round_trip():
+    hostname = 'local-host'
+    summary = SummaryTable()
+
+    assert not summary.wait_for_local_round_trip(hostname, timeout=0.05)
+    summary.increment_sub(hostname)
+    assert not summary.wait_for_local_round_trip(hostname, timeout=0.05)
+
+    timer = threading.Timer(0.05, summary.increment_receive, args=(hostname,))
+    timer.start()
+    try:
+        assert summary.wait_for_local_round_trip(hostname, timeout=1.0)
+    finally:
+        timer.cancel()
