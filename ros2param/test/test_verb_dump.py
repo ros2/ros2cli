@@ -78,6 +78,15 @@ EXPECTED_PARAMETER_FILE = (
     '    use_sim_time: false\n'
 )
 
+# A declared parameter without a value is listed as a comment after the values.
+EXPECTED_PARAMETER_FILE_WITH_UNSET = EXPECTED_PARAMETER_FILE + '    # not set: unset_param\n'
+
+# With --include-unset it is written as null, in sorted order.
+EXPECTED_PARAMETER_FILE_INCLUDE_UNSET = EXPECTED_PARAMETER_FILE.replace(
+    '    use_sim_time: false\n',
+    '    unset_param: null\n'
+    '    use_sim_time: false\n')
+
 # Skip cli tests on Windows while they exhibit pathological behavior
 # https://github.com/ros2/build_farmer/issues/248
 if sys.platform.startswith('win'):
@@ -99,7 +108,8 @@ def generate_test_description(rmw_implementation):
         executable=sys.executable,
         name=TEST_NODE,
         namespace=TEST_NAMESPACE,
-        arguments=[path_to_parameter_node_script],
+        # Declare one parameter without a value.
+        arguments=[path_to_parameter_node_script, '--with-unset'],
     )
 
     return LaunchDescription([
@@ -221,7 +231,19 @@ class TestVerbDump(unittest.TestCase):
             assert param_dump_command.wait_for_shutdown(timeout=TEST_TIMEOUT)
         assert param_dump_command.exit_code == launch_testing.asserts.EXIT_OK
         assert launch_testing.tools.expect_output(
-            expected_text=EXPECTED_PARAMETER_FILE + '\n',
+            expected_text=EXPECTED_PARAMETER_FILE_WITH_UNSET + '\n',
+            text=param_dump_command.output,
+            strict=False
+        )
+
+    def test_verb_dump_include_unset(self):
+        with self.launch_param_dump_command(
+            arguments=[f'{TEST_NAMESPACE}/{TEST_NODE}', '--include-unset']
+        ) as param_dump_command:
+            assert param_dump_command.wait_for_shutdown(timeout=TEST_TIMEOUT)
+        assert param_dump_command.exit_code == launch_testing.asserts.EXIT_OK
+        assert launch_testing.tools.expect_output(
+            expected_text=EXPECTED_PARAMETER_FILE_INCLUDE_UNSET + '\n',
             text=param_dump_command.output,
             strict=False
         )
