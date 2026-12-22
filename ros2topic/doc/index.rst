@@ -84,9 +84,9 @@ Quality of service options
 ``--qos-depth``, ``--qos-history``, ``--qos-reliability``, ``--qos-durability``, ``--qos-liveliness``, ``--qos-liveliness-lease-duration-seconds``
    Override one policy of the profile.
 
-When none of these options is given, the subscribing verbs (``echo``, ``hz``,
-``bw`` and ``delay``) adapt reliability and durability to the publishers of
-the topic:
+Unless one of the policy overrides is given, the subscribing verbs (``echo``,
+``hz``, ``bw`` and ``delay``) start from the ``--qos-profile`` profile and
+adapt its reliability and durability to the publishers of the topic:
 
 * If all publishers are ``reliable``, they subscribe as ``reliable``;
   otherwise as ``best_effort``.
@@ -94,8 +94,13 @@ the topic:
   ``transient_local`` and receive the last published messages
   (see :ref:`latched-messages`); otherwise as ``volatile``.
 
-When any QoS option is given, the profile is used as is, without looking at
-the publishers.
+When any policy override (``--qos-depth``, ``--qos-history``,
+``--qos-reliability``, ``--qos-durability``, ``--qos-liveliness`` or
+``--qos-liveliness-lease-duration-seconds``) is given, the profile is used with
+the overrides applied, without looking at the publishers.
+``--qos-profile`` alone does not turn off the adaptation.
+For example, ``ros2 topic echo /robot_name --qos-profile default`` still
+receives a latched message, although ``default`` is ``volatile``.
 
 Interactive selection
 ^^^^^^^^^^^^^^^^^^^^^
