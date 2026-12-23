@@ -14,6 +14,7 @@
 
 import rclpy
 from ros2action.api import action_name_completer
+from ros2action.api import get_absolute_action_name
 from ros2action.api import get_action_clients_and_servers
 from ros2action.api import get_action_names_and_types
 from ros2action.verb import VerbExtension
@@ -46,6 +47,7 @@ class InfoVerb(VerbExtension):
                  'cancel, and result services and feedback and status topics')
 
     def main(self, *, args):
+        args.action_name = get_absolute_action_name(args.action_name)
         with NodeStrategy(args) as node:
             try:
                 action_clients, action_servers = get_action_clients_and_servers(
@@ -62,13 +64,15 @@ class InfoVerb(VerbExtension):
                     action_types = a_types
                     break
 
+            if action_types is None:
+                return f"Unknown action '{args.action_name}'"
+
             line_end = '\n'
             if args.verbose:
                 line_end = '\n\n'
 
             print('Action: {}'.format(args.action_name))
-            if action_types is not None:
-                print('Type: %s' % ', '.join(action_types))
+            print('Type: %s' % ', '.join(action_types))
 
             print('Action clients: {}'.format(len(action_clients)))
             if not args.count:

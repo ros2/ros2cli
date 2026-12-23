@@ -57,13 +57,32 @@ class DescribeVerb(VerbExtension):
             response = call_describe_parameters(
                 node=node, node_name=args.node_name,
                 parameter_names=args.parameter_names or None, timeout=args.service_timeout)
+            descriptors = list(zip(args.parameter_names, response.descriptors))
+
+            missing = []
+            if len(response.descriptors) != len(args.parameter_names):
+                # The whole request fails if any parameter is not declared,
+                # so describe them one by one to find out which ones exist
+                descriptors = []
+                for name in args.parameter_names:
+                    response = call_describe_parameters(
+                        node=node, node_name=args.node_name,
+                        parameter_names=[name], timeout=args.service_timeout)
+                    if response.descriptors:
+                        descriptors.append((name, response.descriptors[0]))
+                    else:
+                        missing.append(name)
 
             # output response
-            for descriptor in response.descriptors:
-                self._print_descriptor(descriptor)
+            for name, descriptor in descriptors:
+                self._print_descriptor(descriptor, name)
 
-    def _print_descriptor(self, descriptor):
-        print('Parameter name:', descriptor.name)
+            if missing:
+                missing_str = ', '.join(f"'{name}'" for name in missing)
+                return f'Parameter(s) {missing_str} not declared on node'
+
+    def _print_descriptor(self, descriptor, name):
+        print('Parameter name:', descriptor.name or name)
         print('  Type:', get_parameter_type_string(descriptor.type))
         if descriptor.description:
             print('  Description:', descriptor.description)

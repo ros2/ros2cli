@@ -134,6 +134,9 @@ it:
 
 Run ``ros2 param get`` without arguments in an interactive terminal to choose
 the node and then the parameter in `fzf <https://github.com/junegunn/fzf>`_.
+With only the name of a running node, such as ``ros2 param get /turtlesim``,
+only the parameter is chosen. A name with a leading ``/`` is always taken as a
+node name, because parameter names cannot start with ``/``.
 
 A parameter that does not exist is reported:
 
@@ -258,6 +261,20 @@ loaded with ``load`` or passed to a node with ``--params-file``:
              reliability: reliable
        start_type_description_service: true
        use_sim_time: false
+
+A parameter that is declared but not set has no value to write, so it is
+listed as a comment after the values and the file still loads:
+
+.. code-block:: console
+
+   $ ros2 param dump /my_node
+   /my_node:
+     ros__parameters:
+       use_sim_time: false
+       # not set: my_param
+
+Pass ``--include-unset`` to write such parameters as ``null`` instead. That
+output cannot be loaded back.
 
 Redirect the output to save it to a file:
 

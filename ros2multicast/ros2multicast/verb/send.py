@@ -15,7 +15,7 @@
 from ros2multicast.api import send
 from ros2multicast.verb import add_group_argument
 from ros2multicast.verb import add_port_argument
-from ros2multicast.verb import positive_int
+from ros2multicast.verb import ttl_value
 from ros2multicast.verb import VerbExtension
 
 
@@ -26,9 +26,12 @@ class SendVerb(VerbExtension):
         add_group_argument(parser)
         add_port_argument(parser)
         parser.add_argument(
-            '--ttl', type=positive_int,
-            help='The multicast TTL')
+            '--ttl', type=ttl_value,
+            help='The multicast TTL, from 1 to 255 (the system default if not given)')
 
     def main(self, *, args):
         print('Sending one UDP multicast datagram...')
-        send(b'Hello World!', group=args.group, port=args.port, ttl=args.ttl)
+        try:
+            send(b'Hello World!', group=args.group, port=args.port, ttl=args.ttl)
+        except OSError as e:
+            return f'Failed to send the datagram: {e}'

@@ -32,7 +32,10 @@ def get_value(*, parameter_value):
     return value
 
 
-def load_parameter_file(*, node, node_name, parameter_file, use_wildcard, timeout=None):
+def load_parameter_file(
+    *, node, node_name, parameter_file, use_wildcard, timeout=None, include_node_name=False
+):
+    """Load parameters and report whether every parameter was set successfully."""
     client = AsyncParameterClient(node, node_name)
     ready = client.wait_for_services(timeout_sec=5.0)
     if not ready:
@@ -47,20 +50,25 @@ def load_parameter_file(*, node, node_name, parameter_file, use_wildcard, timeou
             f'Timed out waiting for load parameter file response from node {node_name} '
             f'(timeout: {timeout}s)')
     response = future.result()
+    if response is None:
+        raise RuntimeError('Exception while calling service of node '
+                           f'{node_name}: {future.exception()}')
     assert len(response.results) == len(parameters), 'Not all parameters set'
+    prefix = f'{node_name}: ' if include_node_name else ''
     for i in range(0, len(response.results)):
         result = response.results[i]
         param_name = parameters[i].name
         if result.successful:
-            msg = 'Set parameter {} successful'.format(param_name)
+            msg = prefix + 'Set parameter {} successful'.format(param_name)
             if result.reason:
                 msg += ': ' + result.reason
             print(msg)
         else:
-            msg = 'Set parameter {} failed'.format(param_name)
+            msg = prefix + 'Set parameter {} failed'.format(param_name)
             if result.reason:
                 msg += ': ' + result.reason
             print(msg, file=sys.stderr)
+    return all(result.successful for result in response.results)
 
 
 def call_describe_parameters(*, node, node_name, parameter_names=None, timeout=None):
