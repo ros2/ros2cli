@@ -2,6 +2,19 @@
 Changelog for package ros2action
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Move Audrow Nash from maintainer to author (`#1471 <https://github.com/ros2/ros2cli/issues/1471>`_)
+* ros2action: fix send_goal exit codes and output (`#1421 <https://github.com/ros2/ros2cli/issues/1421>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* ros2action: accept relative action names and daemon options (`#1422 <https://github.com/ros2/ros2cli/issues/1422>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* ros2action: fix echo help and messages (`#1423 <https://github.com/ros2/ros2cli/issues/1423>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Add rosdoc2 documentation for ros2action (`#1419 <https://github.com/ros2/ros2cli/issues/1419>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Contributors: Alejandro Hernández Cordero, Audrow Nash
+
 0.43.0 (2026-12-09)
 -------------------
 

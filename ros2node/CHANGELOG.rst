@@ -2,6 +2,24 @@
 Changelog for package ros2node
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Move Audrow Nash from maintainer to author (`#1471 <https://github.com/ros2/ros2cli/issues/1471>`_)
+* ros2node: don't list the node of the command itself (`#1453 <https://github.com/ros2/ros2cli/issues/1453>`_)
+  When the daemon was not running, `ros2 node list -a` started it and
+  used a temporary node of its own, `/_ros2cli\_<pid>`, which was listed
+  (and counted with -c) together with the other nodes. The next run used
+  the daemon and did not show it. The same happened with --no-daemon.
+  Leave this node out of the list.
+  Fixes `#465 <https://github.com/ros2/ros2cli/issues/465>`_.
+  Claude-Session: https://claude.ai/code/session_01TwQfZpRn7cjY66P7jMGHwb
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Accept node names without leading slash in ros2 node info (`#1411 <https://github.com/ros2/ros2cli/issues/1411>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Add rosdoc2 documentation for ros2node (`#1410 <https://github.com/ros2/ros2cli/issues/1410>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Contributors: Alejandro Hernández Cordero, Audrow Nash
+
 0.43.0 (2026-12-09)
 -------------------
 

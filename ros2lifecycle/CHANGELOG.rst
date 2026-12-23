@@ -2,6 +2,20 @@
 Changelog for package ros2lifecycle
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Move Audrow Nash from maintainer to author (`#1471 <https://github.com/ros2/ros2cli/issues/1471>`_)
+* ros2lifecycle: accept --include-hidden-nodes in nodes (`#1441 <https://github.com/ros2/ros2cli/issues/1441>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* ros2lifecycle: exit with an error when a transition fails (`#1439 <https://github.com/ros2/ros2cli/issues/1439>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* ros2lifecycle: apply --timeout while waiting for the services (`#1440 <https://github.com/ros2/ros2cli/issues/1440>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Add rosdoc2 documentation for ros2lifecycle (`#1438 <https://github.com/ros2/ros2cli/issues/1438>`_)
+  Claude-Session: https://claude.ai/code/session_01TwQfZpRn7cjY66P7jMGHwb
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Contributors: Alejandro Hernández Cordero, Audrow Nash
+
 0.43.0 (2026-12-09)
 -------------------
 

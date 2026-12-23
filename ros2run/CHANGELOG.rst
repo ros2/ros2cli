@@ -2,6 +2,20 @@
 Changelog for package ros2run
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Move Audrow Nash from maintainer to author (`#1471 <https://github.com/ros2/ros2cli/issues/1471>`_)
+* ros2run: exit with 128 + N when the executable is killed by signal N (`#1432 <https://github.com/ros2/ros2cli/issues/1432>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* ros2run: say which executable was not found (`#1433 <https://github.com/ros2/ros2cli/issues/1433>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* ros2run: pass a '--' after the executable name to the executable (`#1454 <https://github.com/ros2/ros2cli/issues/1454>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Add rosdoc2 documentation for ros2run (`#1431 <https://github.com/ros2/ros2cli/issues/1431>`_)
+  Claude-Session: https://claude.ai/code/session_01TwQfZpRn7cjY66P7jMGHwb
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Contributors: Alejandro Hernández Cordero, Audrow Nash
+
 0.43.0 (2026-12-09)
 -------------------
 

@@ -2,6 +2,20 @@
 Changelog for package ros2interface
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Move Audrow Nash from maintainer to author (`#1471 <https://github.com/ros2/ros2cli/issues/1471>`_)
+* ros2interface: remove the whole trailing comment with --no-comments (`#1427 <https://github.com/ros2/ros2cli/issues/1427>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* ros2interface: combine packages options and sort package output (`#1426 <https://github.com/ros2/ros2cli/issues/1426>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* ros2interface: report errors in proto instead of a traceback (`#1425 <https://github.com/ros2/ros2cli/issues/1425>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Add rosdoc2 documentation for ros2interface (`#1424 <https://github.com/ros2/ros2cli/issues/1424>`_)
+  Claude-Session: https://claude.ai/code/session_01TwQfZpRn7cjY66P7jMGHwb
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Contributors: Alejandro Hernández Cordero, Audrow Nash
+
 0.43.0 (2026-12-09)
 -------------------
 

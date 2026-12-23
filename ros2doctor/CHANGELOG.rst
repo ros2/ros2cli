@@ -2,6 +2,18 @@
 Changelog for package ros2doctor
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Move Audrow Nash from maintainer to author (`#1471 <https://github.com/ros2/ros2cli/issues/1471>`_)
+* ros2doctor: fix the action counts and ignore hidden topics (`#1447 <https://github.com/ros2/ros2cli/issues/1447>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* ros2doctor: stop hello with Ctrl-C and fix its argument errors (`#1448 <https://github.com/ros2/ros2cli/issues/1448>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Add rosdoc2 documentation for ros2doctor (`#1445 <https://github.com/ros2/ros2cli/issues/1445>`_)
+  Claude-Session: https://claude.ai/code/session_01TwQfZpRn7cjY66P7jMGHwb
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Contributors: Alejandro Hernández Cordero, Audrow Nash
+
 0.43.0 (2026-12-09)
 -------------------
 * Use the daemon for endpoint counts in ros2doctor reports (`#1395 <https://github.com/ros2/ros2cli/issues/1395>`_)

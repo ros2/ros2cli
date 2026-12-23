@@ -2,6 +2,24 @@
 Changelog for package ros2log
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* ros2log: fix the output options of watch (`#1443 <https://github.com/ros2/ros2cli/issues/1443>`_)
+  - `--level` only accepted the levels in upper case, while `ros2 log
+  set` also accepts them in lower case. Both cases are now accepted.
+  - The levels were colored even when the output was not a terminal,
+  e.g. when redirected to a file. They are now only colored on a
+  terminal.
+  - Print the --debug messages on stderr.
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01TwQfZpRn7cjY66P7jMGHwb
+* ros2log: say which node was not found (`#1444 <https://github.com/ros2/ros2cli/issues/1444>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Add rosdoc2 documentation for ros2log (`#1442 <https://github.com/ros2/ros2cli/issues/1442>`_)
+  Claude-Session: https://claude.ai/code/session_01TwQfZpRn7cjY66P7jMGHwb
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Contributors: Alejandro Hernández Cordero
+
 0.43.0 (2026-12-09)
 -------------------
 

@@ -2,6 +2,18 @@
 Changelog for package ros2component
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Move Audrow Nash from maintainer to author (`#1471 <https://github.com/ros2/ros2cli/issues/1471>`_)
+* ros2component: accept container names without the leading slash (`#1436 <https://github.com/ros2/ros2cli/issues/1436>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* ros2component: sort types and keep the case of error messages (`#1437 <https://github.com/ros2/ros2cli/issues/1437>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Add rosdoc2 documentation for ros2component (`#1434 <https://github.com/ros2/ros2cli/issues/1434>`_)
+  Claude-Session: https://claude.ai/code/session_01TwQfZpRn7cjY66P7jMGHwb
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Contributors: Alejandro Hernández Cordero, Audrow Nash
+
 0.43.0 (2026-12-09)
 -------------------
 

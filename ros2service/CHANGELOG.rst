@@ -2,6 +2,19 @@
 Changelog for package ros2service
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Move Audrow Nash from maintainer to author (`#1471 <https://github.com/ros2/ros2cli/issues/1471>`_)
+* Print ros2 service echo notice to stderr and fix help texts (`#1415 <https://github.com/ros2/ros2cli/issues/1415>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Honor ros2 service --include-hidden-services in list and find (`#1414 <https://github.com/ros2/ros2cli/issues/1414>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Fix QoS liveliness and invalid YAML in ros2 service call (`#1413 <https://github.com/ros2/ros2cli/issues/1413>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Add rosdoc2 documentation for ros2service (`#1412 <https://github.com/ros2/ros2cli/issues/1412>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Contributors: Alejandro Hernández Cordero, Audrow Nash
+
 0.43.0 (2026-12-09)
 -------------------
 

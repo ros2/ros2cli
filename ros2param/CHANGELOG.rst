@@ -2,6 +2,26 @@
 Changelog for package ros2param
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* ros2param dump: write unset parameters as comments (`#1398 <https://github.com/ros2/ros2cli/issues/1398>`_)
+  * ros2param dump: leave out parameters that are not set
+  * ros2param dump: list unset parameters as comments, add --include-unset
+  A declared parameter without a value is written as a '# not set: <name>'
+  comment after the values, so the dump stays loadable and the parameter is
+  still visible. --include-unset writes it as null, as before.
+  ---------
+* Move Audrow Nash from maintainer to author (`#1471 <https://github.com/ros2/ros2cli/issues/1471>`_)
+* ros2 param get: select the parameter when only a node name is given (`#1418 <https://github.com/ros2/ros2cli/issues/1418>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Exit with an error when ros2 param verbs fail (`#1417 <https://github.com/ros2/ros2cli/issues/1417>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Support loading parameter files for all matching nodes (`#1278 <https://github.com/ros2/ros2cli/issues/1278>`_)
+* Add rosdoc2 documentation for ros2param (`#1416 <https://github.com/ros2/ros2cli/issues/1416>`_)
+  Claude-Session: https://claude.ai/code/session_01TwQfZpRn7cjY66P7jMGHwb
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Contributors: Alejandro Hernández Cordero, Audrow Nash, Michael Carroll, Sylvester Kaczmarek
+
 0.43.0 (2026-12-09)
 -------------------
 

@@ -2,6 +2,40 @@
 Changelog for package ros2cli
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Move Audrow Nash from maintainer to author (`#1471 <https://github.com/ros2/ros2cli/issues/1471>`_)
+* Do not use the daemon when ROS 2 security is enabled (`#1468 <https://github.com/ros2/ros2cli/issues/1468>`_)
+  When a ros2 command runs with ROS_SECURITY_ENABLE=true, NodeStrategy
+  spawns the daemon silently. The daemon inherits the security enclave
+  of that shell, outlives it, and answers graph queries over
+  unauthenticated localhost XML-RPC, so a local process without any
+  security credentials can read the secured graph through it. A daemon
+  that is already running may also hold another enclave or none, so its
+  answers do not match what the caller's enclave can discover.
+  NodeStrategy now neither spawns nor uses the daemon when security is
+  enabled, and uses a direct node with the caller's own enclave instead,
+  as --no-daemon does. An explicit `ros2 daemon start` still works but
+  warns that the daemon answers graph queries from any local process.
+  Fixes `ros2/sros2#315 <https://github.com/ros2/sros2/issues/315>`_
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Keep the ros2 daemon log messages out of /rosout (`#1452 <https://github.com/ros2/ros2cli/issues/1452>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Fix before_invocation parameter count for bound method hooks (`#1463 <https://github.com/ros2/ros2cli/issues/1463>`_)
+  inspect.signature() already excludes the bound first argument (self or cls)
+  for bound methods in Python 3, so subtracting 1 when inspect.ismethod(hook)
+  is True misclassified single-parameter bound method hooks as taking zero
+  arguments.
+  Fixes `#1461 <https://github.com/ros2/ros2cli/issues/1461>`_
+  Co-authored-by: linxianchen <270315728+linxianchen@users.noreply.github.com>
+* Fix --verbose in ros2 extension_points and extensions (`#1405 <https://github.com/ros2/ros2cli/issues/1405>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Fix empty and invalid ROS_DOMAIN_ID in the daemon (`#1403 <https://github.com/ros2/ros2cli/issues/1403>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Add rosdoc2 documentation for ros2cli (`#1402 <https://github.com/ros2/ros2cli/issues/1402>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Contributors: Alejandro Hernández Cordero, Audrow Nash, Tomoya Fujita, linxianchen
+
 0.43.0 (2026-12-09)
 -------------------
 * Don't parse pytest's arguments in test_default_arguments (`#1399 <https://github.com/ros2/ros2cli/issues/1399>`_)

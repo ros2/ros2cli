@@ -2,6 +2,20 @@
 Changelog for package ros2topic
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Fix filter, array fields and CSV message info in ros2 topic echo (`#1407 <https://github.com/ros2/ros2cli/issues/1407>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Add rosdoc2 documentation for ros2topic (`#1406 <https://github.com/ros2/ros2cli/issues/1406>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Add --timeout alias to ros2 topic pub (`#1346 <https://github.com/ros2/ros2cli/issues/1346>`_)
+* Move Audrow Nash from maintainer to author (`#1471 <https://github.com/ros2/ros2cli/issues/1471>`_)
+* Keep the ros2 daemon log messages out of /rosout (`#1452 <https://github.com/ros2/ros2cli/issues/1452>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Add acceptable buffer backends option to topic delay (`#1369 <https://github.com/ros2/ros2cli/issues/1369>`_)
+  Co-authored-by: Oliver Schumann <oliver.schumann@uni-ulm.de>
+* Contributors: Alejandro Hernández Cordero, Audrow Nash, Dominik, Ranjan Mishra
+
 0.43.0 (2026-12-09)
 -------------------
 * Make the ros2topic tests faster (`#1396 <https://github.com/ros2/ros2cli/issues/1396>`_)

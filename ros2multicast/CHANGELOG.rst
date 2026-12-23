@@ -2,6 +2,18 @@
 Changelog for package ros2multicast
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Move Audrow Nash from maintainer to author (`#1471 <https://github.com/ros2/ros2cli/issues/1471>`_)
+* ros2multicast: validate the arguments and report socket errors (`#1451 <https://github.com/ros2/ros2cli/issues/1451>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* ros2multicast: print received data that is not text as bytes (`#1450 <https://github.com/ros2/ros2cli/issues/1450>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Add rosdoc2 documentation for ros2multicast (`#1449 <https://github.com/ros2/ros2cli/issues/1449>`_)
+  Claude-Session: https://claude.ai/code/session_01TwQfZpRn7cjY66P7jMGHwb
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Contributors: Alejandro Hernández Cordero, Audrow Nash
+
 0.43.0 (2026-12-09)
 -------------------
 
