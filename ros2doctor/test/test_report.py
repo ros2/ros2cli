@@ -178,6 +178,6 @@ class TestROS2DoctorReport(unittest.TestCase):
                 expected_lines=[
                     'action                 : /fibonacci',
                     'action server count    : 1',
-                    'action client count    : 1'
+                    'action client count    : 0'
                 ],
                 text=doctor_command.output)

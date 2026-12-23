@@ -77,7 +77,8 @@ class CallVerb(VerbExtension):
         default_profile = QoSPresetProfiles.get_from_short_key(args.qos_profile)
         profile_configure_short_keys(
             default_profile, args.qos_reliability, args.qos_durability,
-            args.qos_depth, args.qos_history)
+            args.qos_depth, args.qos_history, args.qos_liveliness,
+            args.qos_liveliness_lease_duration_seconds)
 
         if args.stdin:
             values = collect_stdin()
@@ -99,7 +100,10 @@ def requester(service_type: str, service_name: str, values, period: Optional[flo
     except (AttributeError, ModuleNotFoundError):
         raise RuntimeError('The passed service type is invalid')
 
-    values_dictionary = yaml.safe_load(values)
+    try:
+        values_dictionary = yaml.safe_load(values)
+    except yaml.YAMLError as e:
+        return f'The passed value needs to be in YAML format: {e}'
 
     with rclpy.init():
         node = rclpy.create_node(NODE_NAME_PREFIX + '_requester_%s_%s' % (package_name, srv_name))

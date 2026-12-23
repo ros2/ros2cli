@@ -31,6 +31,15 @@ class ReceiveVerb(VerbExtension):
             data, (host, port) = receive(group=args.group, port=args.port)
         except KeyboardInterrupt:
             pass
+        except OSError as e:
+            return f'Failed to receive a datagram: {e}'
         else:
-            data = data.decode('utf-8')
-            print(f"Received from {host}:{port}: '{data}'")
+            print(f'Received from {host}:{port}: {format_data(data)}')
+
+
+def format_data(data):
+    """Return the data as quoted text, or as bytes if it is not UTF-8 text."""
+    try:
+        return f"'{data.decode('utf-8')}'"
+    except UnicodeDecodeError:
+        return repr(data)
