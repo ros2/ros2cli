@@ -2,15 +2,15 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>ros2doctor</name>
-  <version>0.42.2</version>
+  <version>0.43.0</version>
   <description>A command line tool to check potential issues in a ROS 2 system</description>
 
-  <maintainer email="audrow@openrobotics.org">Audrow Nash</maintainer>
   <maintainer email="geoff@openrobotics.org">Geoffrey Biggs</maintainer>
 
   <license>Apache-2.0</license>
 
   <author email="aditya.pande@openrobotics.org">Aditya Pande</author>
+  <author email="audrow@openrobotics.org">Audrow Nash</author>
   <author email="clairewang@openrobotics.org">Claire Wang</author>
   <author email="mabel@openrobotics.org">Mabel Zhang</author>
   <author email="michael.jeronimo@openrobotics.org">Michael Jeronimo</author>
@@ -41,5 +41,6 @@
 
   <export>
     <build_type>ament_python</build_type>
+    <rosdoc2>rosdoc2.yaml</rosdoc2>
   </export>
 </package>

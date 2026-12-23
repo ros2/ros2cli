@@ -12,9 +12,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from ros2action.api import get_absolute_action_name
 from ros2action.api import get_action_clients_and_servers
 from ros2action.api import get_action_names
 from ros2cli.node.strategy import DirectNode
+
+
+def test_get_absolute_action_name():
+    assert get_absolute_action_name('/fibonacci') == '/fibonacci'
+    assert get_absolute_action_name('fibonacci') == '/fibonacci'
+    assert get_absolute_action_name('test/fibonacci') == '/test/fibonacci'
+    assert get_absolute_action_name('') == ''
 
 
 def test_get_action_clients_and_servers():

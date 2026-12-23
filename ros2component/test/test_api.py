@@ -12,6 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from unittest.mock import MagicMock
+from unittest.mock import patch
+
+import pytest
+
 from ros2cli.node.direct import DirectNode
 from ros2cli.node.strategy import NodeStrategy
 
@@ -69,3 +74,20 @@ def test_component_type_name_completer():
         result = completer(prefix='', parsed_args=parsed_args)
         assert result == ['other_package::Comp']
         mock_get_types.assert_called_once_with(package_name='other_package')
+
+
+@pytest.mark.parametrize('verb_module,verb_class', [
+    ('list', 'ListVerb'), ('load', 'LoadVerb'), ('unload', 'UnloadVerb'),
+])
+@pytest.mark.parametrize('name', ['ComponentManager', '/ComponentManager'])
+def test_container_name_without_leading_slash(verb_module, verb_class, name):
+    import importlib
+    module = importlib.import_module(f'ros2component.verb.{verb_module}')
+    args = MagicMock(container_node_name=name)
+    with patch(f'ros2component.verb.{verb_module}.NodeStrategy'), \
+            patch(f'ros2component.verb.{verb_module}.get_node_names'), \
+            patch(f'ros2component.verb.{verb_module}.find_container_node_names',
+                  return_value=[]):
+        result = getattr(module, verb_class)().main(args=args)
+    assert args.container_node_name == '/ComponentManager'
+    assert result == "Unable to find container node '/ComponentManager'"

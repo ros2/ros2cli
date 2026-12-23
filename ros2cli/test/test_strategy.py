@@ -66,3 +66,27 @@ def test_enforce_no_daemon(enforce_daemon_is_running):
     with NodeStrategy(args=args) as node:
         assert node._daemon_node is None
         assert node._direct_node is not None
+
+
+@pytest.fixture
+def security_enabled(monkeypatch):
+    # Without a keystore, rcl in Permissive mode falls back to an unsecured
+    # node, so no security artifacts are needed here.
+    monkeypatch.setenv('ROS_SECURITY_ENABLE', 'true')
+    monkeypatch.setenv('ROS_SECURITY_STRATEGY', 'Permissive')
+    monkeypatch.delenv('ROS_SECURITY_KEYSTORE', raising=False)
+    monkeypatch.delenv('ROS_SECURITY_ENCLAVE_OVERRIDE', raising=False)
+    yield
+
+
+def test_security_enabled_does_not_use_daemon(enforce_daemon_is_running, security_enabled):
+    with NodeStrategy(args=[]) as node:
+        assert node._daemon_node is None
+        assert node._direct_node is not None
+
+
+def test_security_enabled_does_not_spawn_daemon(enforce_no_daemon_is_running, security_enabled):
+    with NodeStrategy(args=[]) as node:
+        assert node._daemon_node is None
+        assert node._direct_node is not None
+    assert not is_daemon_running(args=[])

@@ -150,8 +150,8 @@ def _print_interface_line(
         if not text or line.is_comment():
             return
         elif line.is_trailing_comment():
-            comment_start_idx = text.find(line.trailing_comment)
-            text = text[:comment_start_idx - 1].strip()
+            comment_start_idx = text.rfind(line.trailing_comment)
+            text = text[:text.rfind('#', 0, comment_start_idx)].rstrip()
     if text:
         indent_string = indent_level * '\t'
         print(f'{indent_string}{text}')
