@@ -2,8 +2,8 @@
 Changelog for package ros2interface
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.44.0 (2026-12-23)
+-------------------
 * Move Audrow Nash from maintainer to author (`#1471 <https://github.com/ros2/ros2cli/issues/1471>`_)
 * ros2interface: remove the whole trailing comment with --no-comments (`#1427 <https://github.com/ros2/ros2cli/issues/1427>`_)
   Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>

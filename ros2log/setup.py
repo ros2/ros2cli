@@ -5,7 +5,7 @@ package_name = 'ros2log'
 
 setup(
     name=package_name,
-    version='0.43.0',
+    version='0.44.0',
     packages=find_packages(exclude=['test']),
     data_files=[
         ('share/' + package_name, ['package.xml']),

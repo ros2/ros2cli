@@ -2,8 +2,8 @@
 Changelog for package ros2doctor
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.44.0 (2026-12-23)
+-------------------
 * Move Audrow Nash from maintainer to author (`#1471 <https://github.com/ros2/ros2cli/issues/1471>`_)
 * ros2doctor: fix the action counts and ignore hidden topics (`#1447 <https://github.com/ros2/ros2cli/issues/1447>`_)
   Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>

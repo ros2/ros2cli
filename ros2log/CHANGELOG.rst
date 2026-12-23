@@ -2,8 +2,8 @@
 Changelog for package ros2log
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.44.0 (2026-12-23)
+-------------------
 * ros2log: fix the output options of watch (`#1443 <https://github.com/ros2/ros2cli/issues/1443>`_)
   - `--level` only accepted the levels in upper case, while `ros2 log
   set` also accepts them in lower case. Both cases are now accepted.

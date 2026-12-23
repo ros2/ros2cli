@@ -2,8 +2,8 @@
 Changelog for package ros2param
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.44.0 (2026-12-23)
+-------------------
 * ros2param dump: write unset parameters as comments (`#1398 <https://github.com/ros2/ros2cli/issues/1398>`_)
   * ros2param dump: leave out parameters that are not set
   * ros2param dump: list unset parameters as comments, add --include-unset

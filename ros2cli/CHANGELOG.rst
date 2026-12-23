@@ -2,8 +2,8 @@
 Changelog for package ros2cli
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.44.0 (2026-12-23)
+-------------------
 * Move Audrow Nash from maintainer to author (`#1471 <https://github.com/ros2/ros2cli/issues/1471>`_)
 * Do not use the daemon when ROS 2 security is enabled (`#1468 <https://github.com/ros2/ros2cli/issues/1468>`_)
   When a ros2 command runs with ROS_SECURITY_ENABLE=true, NodeStrategy

@@ -2,8 +2,8 @@
 Changelog for package ros2lifecycle
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.44.0 (2026-12-23)
+-------------------
 * Move Audrow Nash from maintainer to author (`#1471 <https://github.com/ros2/ros2cli/issues/1471>`_)
 * ros2lifecycle: accept --include-hidden-nodes in nodes (`#1441 <https://github.com/ros2/ros2cli/issues/1441>`_)
   Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>

@@ -2,8 +2,8 @@
 Changelog for package ros2node
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.44.0 (2026-12-23)
+-------------------
 * Move Audrow Nash from maintainer to author (`#1471 <https://github.com/ros2/ros2cli/issues/1471>`_)
 * ros2node: don't list the node of the command itself (`#1453 <https://github.com/ros2/ros2cli/issues/1453>`_)
   When the daemon was not running, `ros2 node list -a` started it and

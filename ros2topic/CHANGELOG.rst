@@ -2,8 +2,8 @@
 Changelog for package ros2topic
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.44.0 (2026-12-23)
+-------------------
 * Fix filter, array fields and CSV message info in ros2 topic echo (`#1407 <https://github.com/ros2/ros2cli/issues/1407>`_)
   Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
 * Add rosdoc2 documentation for ros2topic (`#1406 <https://github.com/ros2/ros2cli/issues/1406>`_)
