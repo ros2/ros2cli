@@ -13,7 +13,6 @@
 # limitations under the License.
 
 import argparse
-import os
 import time
 import uuid
 
@@ -29,9 +28,12 @@ from ros2cli.xmlrpc.local_server import SimpleXMLRPCRequestHandler
 
 
 def get_port():
-    base_port = 11511
-    base_port += int(os.environ.get('ROS_DOMAIN_ID') or 0)
-    return base_port
+    try:
+        ros_domain_id = get_ros_domain_id()
+    except ValueError as e:
+        # RuntimeError is reported by the ros2 command without a traceback
+        raise RuntimeError(str(e)) from None
+    return 11511 + ros_domain_id
 
 
 def get_address():
@@ -79,7 +81,10 @@ def serve(server: LocalXMLRPCServer, *, timeout: float = 2 * 60 * 60):
     node_args = argparse.Namespace(
         node_name_suffix=f'_daemon_{ros_domain_id}_{uuid.uuid4().hex}',
         start_parameter_services=False,
-        start_type_description_service=False)
+        start_type_description_service=False,
+        # The daemon logs each request; keep these messages out of /rosout,
+        # where they would show in `ros2 log watch` and rqt_console.
+        enable_rosout=False)
     with NetworkAwareNode(node_args) as node:
         daemon_logger = node.get_logger()
         functions = [

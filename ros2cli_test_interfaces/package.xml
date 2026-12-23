@@ -5,7 +5,6 @@
   <version>0.43.0</version>
   <description>A package containing interface definitions for testing ros2cli.</description>
 
-  <maintainer email="audrow@openrobotics.org">Audrow Nash</maintainer>
   <maintainer email="geoff@openrobotics.org">Geoffrey Biggs</maintainer>
 
   <license>Apache-2.0</license>

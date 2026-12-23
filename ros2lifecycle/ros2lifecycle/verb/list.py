@@ -52,7 +52,7 @@ class ListVerb(VerbExtension):
 
         node_name = get_absolute_node_name(args.node_name)
         if node_name not in {n.full_name for n in node_names}:
-            return 'Node not found'
+            return f"Node '{node_name}' not found"
 
         with DirectNode(args) as node:
             if args.all:

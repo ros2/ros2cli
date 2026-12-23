@@ -15,6 +15,7 @@
 from argparse import REMAINDER
 import os
 import shlex
+import sys
 
 from ros2cli.command import CommandExtension
 from ros2cli.helpers import interactive_select
@@ -62,6 +63,8 @@ class RunCommand(CommandExtension):
             arg.completer = SuppressCompleter()
 
     def main(self, *, parser, args):
+        if args.executable_name is not None:
+            args.argv = restore_double_dash(args.argv, args.executable_name, sys.argv)
         # If package not provided, use interactive selection
         if args.package_name is None:
             package_names = sorted(get_package_names())
@@ -79,8 +82,7 @@ class RunCommand(CommandExtension):
                 executable_paths = get_executable_paths(
                     package_name=args.package_name)
             except PackageNotFound:
-                raise RuntimeError(
-                    f"Package '{args.package_name}' not found")
+                return f"Package '{args.package_name}' not found"
             if not executable_paths:
                 return (f'No executables found in package '
                         f"'{args.package_name}'")
@@ -98,13 +100,32 @@ class RunCommand(CommandExtension):
                 package_name=args.package_name,
                 executable_name=args.executable_name)
         except PackageNotFound:
-            raise RuntimeError(f"Package '{args.package_name}' not found")
+            return f"Package '{args.package_name}' not found"
         except MultipleExecutables as e:
             msg = 'Multiple executables found:'
             for p in e.paths:
                 msg += f'\n- {p}'
-            raise RuntimeError(msg)
+            return msg
         if path is None:
-            return 'No executable found'
+            return (f"Executable '{args.executable_name}' not found in package "
+                    f"'{args.package_name}'")
         prefix = shlex.split(args.prefix) if args.prefix is not None else None
         return run_executable(path=path, argv=args.argv, prefix=prefix)
+
+
+def restore_double_dash(argv, executable_name, command_line):
+    """
+    Put back a '--' that follows the executable name.
+
+    argparse drops the first '--' after the executable name, so the
+    executable did not receive it, while a later '--' was passed.
+    """
+    index = len(command_line) - len(argv) - 1
+    if (
+        index >= 1 and
+        command_line[index] == '--' and
+        command_line[index - 1] == executable_name and
+        command_line[index + 1:] == argv
+    ):
+        return ['--', *argv]
+    return argv

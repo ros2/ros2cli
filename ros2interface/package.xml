@@ -7,12 +7,12 @@
     The interface command for ROS 2 command line tools
   </description>
 
-  <maintainer email="audrow@openrobotics.org">Audrow Nash</maintainer>
   <maintainer email="geoff@openrobotics.org">Geoffrey Biggs</maintainer>
 
   <license>Apache-2.0</license>
 
   <author email="aditya.pande@openrobotics.org">Aditya Pande</author>
+  <author email="audrow@openrobotics.org">Audrow Nash</author>
   <author email="jacob@osrfoundation.org">Jacob Perron</author>
   <author email="mabel@openrobotics.org">Mabel Zhang</author>
   <author email="michael.jeronimo@openrobotics.org">Michael Jeronimo</author>
@@ -37,5 +37,6 @@
 
   <export>
     <build_type>ament_python</build_type>
+    <rosdoc2>rosdoc2.yaml</rosdoc2>
   </export>
 </package>

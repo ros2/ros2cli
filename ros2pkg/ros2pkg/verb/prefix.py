@@ -18,7 +18,7 @@ from ros2pkg.api import get_prefix_path
 from ros2pkg.api import package_name_completer
 from ros2pkg.verb import VerbExtension
 
-PACKAGE_NOT_FOUND = 'Package not found'
+PACKAGE_NOT_FOUND = "Package '{}' not found"
 
 
 class PrefixVerb(VerbExtension):
@@ -38,10 +38,10 @@ class PrefixVerb(VerbExtension):
         if not args.share:
             prefix_path = get_prefix_path(args.package_name)
             if prefix_path is None:
-                return PACKAGE_NOT_FOUND
+                return PACKAGE_NOT_FOUND.format(args.package_name)
             print(prefix_path)
         else:
             try:
                 print(get_package_share_directory(args.package_name))
             except PackageNotFoundError:
-                return PACKAGE_NOT_FOUND
+                return PACKAGE_NOT_FOUND.format(args.package_name)

@@ -92,7 +92,7 @@ class TestGetTargetNodeNames(unittest.TestCase):
         node_names, error = get_target_node_names(node=object(), node_name='/missing')
 
         self.assertIsNone(node_names)
-        self.assertEqual('Node not found', error)
+        self.assertEqual("Node '/missing' not found", error)
 
     @patch('ros2log.api.get_logger_service_nodes')
     @patch('ros2log.api.get_node_names')

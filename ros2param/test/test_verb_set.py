@@ -289,8 +289,7 @@ class TestVerbSet(unittest.TestCase):
         set_parameters returns one result per parameter.  For an undeclared
         parameter the service sets successful=False with a reason string.
         The declared parameter should be set successfully, the undeclared one
-        should report failure; the overall exit code is 0 because the service
-        call itself completed without error.
+        should report failure and the command should exit with an error.
         """
         with self.launch_param_set_command(
             arguments=[
@@ -300,7 +299,7 @@ class TestVerbSet(unittest.TestCase):
             ]
         ) as param_set_command:
             assert param_set_command.wait_for_shutdown(timeout=TEST_TIMEOUT)
-        assert param_set_command.exit_code == launch_testing.asserts.EXIT_OK
+        assert param_set_command.exit_code != launch_testing.asserts.EXIT_OK
         output = param_set_command.output
         # Declared parameter succeeds
         assert 'bool_param: Set parameter successful' in output
@@ -354,8 +353,7 @@ class TestVerbSet(unittest.TestCase):
 
         SetParametersAtomically is all-or-nothing: if any parameter fails the
         entire transaction is rejected and no parameters are changed.  The
-        command prints a single failure message and exits cleanly (exit 0)
-        because the service call itself completed.
+        command prints a single failure message and exits with an error.
         """
         with self.launch_param_set_command(
             arguments=[
@@ -366,7 +364,7 @@ class TestVerbSet(unittest.TestCase):
             ]
         ) as param_set_command:
             assert param_set_command.wait_for_shutdown(timeout=TEST_TIMEOUT)
-        assert param_set_command.exit_code == launch_testing.asserts.EXIT_OK
+        assert param_set_command.exit_code != launch_testing.asserts.EXIT_OK
         # A single failure message is printed (not per-parameter)
         assert 'Setting parameters atomically failed' in param_set_command.output
         # The successful param name must NOT appear as individually set

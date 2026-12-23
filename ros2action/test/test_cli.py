@@ -16,6 +16,7 @@ import contextlib
 import os
 import re
 import sys
+import textwrap
 import unittest
 
 from launch import LaunchDescription
@@ -106,15 +107,15 @@ def get_fibonacci_send_goal_output(*, order=1, with_feedback=0):
         sequence.append(sequence[-1] + sequence[-2])
         if with_feedback > 0:
             output.append('Feedback:')
-            output.extend(('    ' + yaml.dump({
+            output.extend(textwrap.indent(yaml.dump({
                 'sequence': sequence
-            })).splitlines())
+            }), '    ').splitlines())
             output.append('')
             with_feedback -= 1
     output.append('Result:'),
-    output.extend(('    ' + yaml.dump({
+    output.extend(textwrap.indent(yaml.dump({
         'sequence': sequence
-    })).splitlines())
+    }), '    ').splitlines())
     output.append('')
     output.append('Goal finished with status: SUCCEEDED')
     return output
@@ -153,15 +154,25 @@ class TestROS2ActionCLI(unittest.TestCase):
     def test_info_on_nonexistent_action(self):
         with self.launch_action_command(arguments=['info', '/not_an_action']) as action_command:
             assert action_command.wait_for_shutdown(timeout=10)
+        assert action_command.exit_code != launch_testing.asserts.EXIT_OK
+        assert "Unknown action '/not_an_action'" in action_command.output
+
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
+    def test_fibonacci_info_relative_name(self):
+        with self.launch_action_command(
+            arguments=['info', 'test/fibonacci', '-c']
+        ) as action_command:
+            assert action_command.wait_for_shutdown(timeout=10)
         assert action_command.exit_code == launch_testing.asserts.EXIT_OK
         assert launch_testing.tools.expect_output(
             expected_lines=[
-                'Action: /not_an_action',
+                'Action: /test/fibonacci',
+                'Type: test_msgs/action/Fibonacci',
                 'Action clients: 0',
-                'Action servers: 0',
+                'Action servers: 1',
             ],
             text=action_command.output,
-            strict=False
+            strict=True
         )
 
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
@@ -311,6 +322,34 @@ class TestROS2ActionCLI(unittest.TestCase):
         )
 
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
+    def test_type_relative_name(self):
+        with self.launch_action_command(arguments=['type', 'test/fibonacci']) as action_command:
+            assert action_command.wait_for_shutdown(timeout=10)
+        assert action_command.exit_code == launch_testing.asserts.EXIT_OK
+        assert launch_testing.tools.expect_output(
+            expected_lines=['test_msgs/action/Fibonacci'],
+            text=action_command.output, strict=True
+        )
+
+    def test_type_nonexistent_action(self):
+        with self.launch_action_command(arguments=['type', '/not_an_action']) as action_command:
+            assert action_command.wait_for_shutdown(timeout=10)
+        assert action_command.exit_code != launch_testing.asserts.EXIT_OK
+        assert "Unknown action '/not_an_action'" in action_command.output
+
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
+    def test_list_no_daemon(self):
+        with self.launch_action_command(
+            arguments=['list', '--no-daemon', '--spin-time', '2']
+        ) as action_command:
+            assert action_command.wait_for_shutdown(timeout=10)
+        assert action_command.exit_code == launch_testing.asserts.EXIT_OK
+        assert launch_testing.tools.expect_output(
+            expected_lines=['/test/fibonacci'],
+            text=action_command.output, strict=True
+        )
+
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
     def test_find(self):
         with self.launch_action_command(
                 arguments=['find', 'test_msgs/action/Fibonacci']) as action_command:
@@ -343,7 +382,7 @@ class TestROS2ActionCLI(unittest.TestCase):
             ],
         ) as action_command:
             assert action_command.wait_for_shutdown(timeout=10)
-        assert action_command.exit_code == launch_testing.asserts.EXIT_OK
+        assert action_command.exit_code != launch_testing.asserts.EXIT_OK
         assert launch_testing.tools.expect_output(
             expected_lines=[
                 'Waiting for an action server to become available...',
@@ -386,3 +425,30 @@ class TestROS2ActionCLI(unittest.TestCase):
             expected_lines=get_fibonacci_send_goal_output(order=5, with_feedback=1),
             text=action_command.output, strict=False
         )
+
+    def test_send_fibonacci_goal_invalid_yaml(self):
+        with self.launch_action_command(
+            arguments=[
+                'send_goal',
+                '/test/fibonacci',
+                'test_msgs/action/Fibonacci',
+                '{order: [}'
+            ],
+        ) as action_command:
+            assert action_command.wait_for_shutdown(timeout=10)
+        assert action_command.exit_code != launch_testing.asserts.EXIT_OK
+        assert 'The passed goal needs to be in YAML format' in action_command.output
+
+    def test_send_fibonacci_goal_zero_timeout(self):
+        with self.launch_action_command(
+            arguments=[
+                'send_goal',
+                '-t', '0',
+                '/test/fibonacci',
+                'test_msgs/action/Fibonacci',
+                '{order: 1}'
+            ],
+        ) as action_command:
+            assert action_command.wait_for_shutdown(timeout=10)
+        assert action_command.exit_code != launch_testing.asserts.EXIT_OK
+        assert 'value must be a positive integer' in action_command.output

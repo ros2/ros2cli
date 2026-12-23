@@ -30,6 +30,8 @@ import launch_testing.tools
 import pytest
 
 from ros2interface.verb.show import InterfaceTextLine
+from rosidl_runtime_py import get_message_interfaces
+from rosidl_runtime_py import get_service_interfaces
 
 
 # Skip cli tests on Windows while they exhibit pathological behavior
@@ -201,6 +203,7 @@ class TestROS2InterfaceCLI(unittest.TestCase):
             strict=True
         )
         assert all(interface in output_lines for interface in some_interfaces)
+        assert output_lines == sorted(output_lines)
 
     def test_package_on_test_msgs_only_msgs(self):
         with self.launch_interface_command(
@@ -283,6 +286,16 @@ class TestROS2InterfaceCLI(unittest.TestCase):
         assert interface_command.exit_code == launch_testing.asserts.EXIT_OK
         output_lines = interface_command.output.splitlines()
         assert 'test_msgs' in output_lines
+
+    def test_packages_with_messages_and_services(self):
+        with self.launch_interface_command(
+            arguments=['packages', '-m', '-s']
+        ) as interface_command:
+            assert interface_command.wait_for_shutdown(timeout=2)
+        assert interface_command.exit_code == launch_testing.asserts.EXIT_OK
+        output_lines = interface_command.output.splitlines()
+        expected = set(get_message_interfaces()) | set(get_service_interfaces())
+        assert output_lines == sorted(expected)
 
     def test_show_message(self):
         with self.launch_interface_command(
@@ -589,6 +602,52 @@ class TestROS2InterfaceCLI(unittest.TestCase):
                 'int64 int64_value',
                 'uint64 uint64_value',
             ],
+            text=interface_command.output,
+            strict=True
+        )
+
+    def test_proto_message(self):
+        with self.launch_interface_command(
+            arguments=['proto', 'test_msgs/msg/Strings', '--no-quotes']
+        ) as interface_command:
+            assert interface_command.wait_for_shutdown(timeout=5)
+        assert interface_command.exit_code == launch_testing.asserts.EXIT_OK
+        assert "string_value: ''" in interface_command.output.splitlines()
+
+    def test_proto_invalid_name(self):
+        with self.launch_interface_command(
+            arguments=['proto', 'test_msgs/Strings']
+        ) as interface_command:
+            assert interface_command.wait_for_shutdown(timeout=5)
+        assert interface_command.exit_code == 1
+        assert launch_testing.tools.expect_output(
+            expected_lines=[
+                "Invalid name 'test_msgs/Strings'. Expected three parts separated by '/'"],
+            text=interface_command.output,
+            strict=True
+        )
+
+    def test_proto_not_a_package(self):
+        with self.launch_interface_command(
+            arguments=['proto', 'not_a_package/msg/String']
+        ) as interface_command:
+            assert interface_command.wait_for_shutdown(timeout=5)
+        assert interface_command.exit_code == 1
+        assert launch_testing.tools.expect_output(
+            expected_lines=["Unknown package 'not_a_package'"],
+            text=interface_command.output,
+            strict=True
+        )
+
+    def test_proto_not_an_interface(self):
+        with self.launch_interface_command(
+            arguments=['proto', 'test_msgs/msg/NotAMessageTypeName']
+        ) as interface_command:
+            assert interface_command.wait_for_shutdown(timeout=5)
+        assert interface_command.exit_code == 1
+        assert launch_testing.tools.expect_output(
+            expected_lines=[
+                "Interface 'msg/NotAMessageTypeName' not found in package 'test_msgs'"],
             text=interface_command.output,
             strict=True
         )

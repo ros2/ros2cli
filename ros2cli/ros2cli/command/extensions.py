@@ -66,10 +66,10 @@ class ExtensionsCommand(CommandExtension):
         print(prefix, entry_point.name + ':', get_first_line_doc(plugin))
 
         if args.verbose:
-            print(prefix, ' ', 'module_name:', entry_point.module_name)
-            if entry_point.attrs:
-                print(prefix, ' ', 'attributes:', '.'.join(entry_point.attrs))
-            print(prefix, ' ', 'distribution:', repr(dist))
+            print(prefix, ' ', 'module_name:', entry_point.module)
+            if entry_point.attr:
+                print(prefix, ' ', 'attributes:', entry_point.attr)
+            print(prefix, ' ', 'distribution:', f'{dist.name} {dist.version}')
 
         if exception:
             print(prefix, ' ', 'reason:', str(exception))

@@ -209,6 +209,13 @@ class TestROS2NodeCLI(unittest.TestCase):
         ), 'Output does not match:\n' + node_command.output
 
     @launch_testing.markers.retry_on_failure(times=5, delay=1)
+    def test_info_node_relative_name(self):
+        with self.launch_node_command(arguments=['info', 'complex_node']) as node_command:
+            assert node_command.wait_for_shutdown(timeout=10)
+        assert node_command.exit_code == launch_testing.asserts.EXIT_OK
+        assert node_command.output.splitlines()[0] == '/complex_node'
+
+    @launch_testing.markers.retry_on_failure(times=5, delay=1)
     def test_info_hidden_node_no_hidden_flag(self):
         with self.launch_node_command(arguments=['info', '/_hidden_complex_node']) as node_command:
             assert node_command.wait_for_shutdown(timeout=10)

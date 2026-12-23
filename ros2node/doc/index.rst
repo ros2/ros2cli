@@ -67,6 +67,9 @@ List the full names of the nodes, sorted:
       /listener
       /talker
 
+   The temporary node that ``ros2 node list`` creates when it does not use
+   the daemon is not listed.
+
 ``-c`` / ``--count-nodes``
    Only print the number of nodes.
 
@@ -106,7 +109,7 @@ servers and clients of a node, with their types:
 
      Action Clients:
 
-The node name must be the full name, starting with ``/``.
+The leading ``/`` of the name can be omitted (``ros2 node info talker``).
 An unknown node is reported as an error:
 
 .. code-block:: console
