@@ -2,8 +2,8 @@
 Changelog for package ros2cli
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.40.12 (2026-12-23)
+--------------------
 * Fix empty and invalid ROS_DOMAIN_ID in the daemon (backport `#1403 <https://github.com/ros2/ros2cli/issues/1403>`_) (`#1456 <https://github.com/ros2/ros2cli/issues/1456>`_)
   * Fix empty and invalid ROS_DOMAIN_ID in the daemon (`#1403 <https://github.com/ros2/ros2cli/issues/1403>`_)
   Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>

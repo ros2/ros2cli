@@ -2,8 +2,8 @@
 Changelog for package ros2cli_test_interfaces
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.40.12 (2026-12-23)
+--------------------
 * Remove ADD_LINTER_TESTS from generated-code lint on interface packages (`#1343 <https://github.com/ros2/ros2cli/issues/1343>`_) (`#1466 <https://github.com/ros2/ros2cli/issues/1466>`_)
   rosidl_generate_interfaces(... ADD_LINTER_TESTS) makes the generator
   lint its own generated C/C++/Python message bindings (cpplint,
