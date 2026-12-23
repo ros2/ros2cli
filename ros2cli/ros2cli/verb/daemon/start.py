@@ -12,6 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import sys
+
+from ros2cli.helpers import is_security_enabled
 from ros2cli.node.daemon import spawn_daemon
 from ros2cli.verb.daemon import VerbExtension
 
@@ -35,5 +38,12 @@ class StartVerb(VerbExtension):
             inactivity_timeout=args.timeout
         ):
             print('The daemon has been started')
+            if is_security_enabled():
+                print(
+                    'Warning: ROS_SECURITY_ENABLE is true, so the daemon runs '
+                    'with the security enclave of this shell and answers graph '
+                    'queries from any local process. ros2 commands run with '
+                    'security enabled do not use the daemon.',
+                    file=sys.stderr)
         else:
             print('The daemon is already running')

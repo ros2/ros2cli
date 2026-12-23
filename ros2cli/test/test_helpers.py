@@ -12,12 +12,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import inspect
 import io
 import os
 from unittest.mock import patch
 
+import pytest
+
 import ros2cli.helpers
+from ros2cli.helpers import before_invocation
 from ros2cli.helpers import check_discovery_configuration
+from ros2cli.helpers import is_security_enabled
 
 
 def test_check_discovery_configuration_off_without_peers():
@@ -104,3 +109,148 @@ def test_check_discovery_configuration_not_set():
 
     output = stderr_capture.getvalue()
     assert output == '', 'Expected no warning output'
+
+
+def test_get_ros_domain_id():
+    with patch.dict(os.environ, {}, clear=True):
+        assert ros2cli.helpers.get_ros_domain_id() == 0
+    with patch.dict(os.environ, {'ROS_DOMAIN_ID': ''}):
+        assert ros2cli.helpers.get_ros_domain_id() == 0
+    with patch.dict(os.environ, {'ROS_DOMAIN_ID': '42'}):
+        assert ros2cli.helpers.get_ros_domain_id() == 42
+    with patch.dict(os.environ, {'ROS_DOMAIN_ID': 'abc'}):
+        with pytest.raises(ValueError):
+            ros2cli.helpers.get_ros_domain_id()
+
+
+def test_daemon_port():
+    from ros2cli.daemon import get_port
+    with patch.dict(os.environ, {'ROS_DOMAIN_ID': ''}):
+        assert get_port() == 11511
+    with patch.dict(os.environ, {'ROS_DOMAIN_ID': '42'}):
+        assert get_port() == 11553
+    with patch.dict(os.environ, {'ROS_DOMAIN_ID': 'abc'}):
+        with pytest.raises(RuntimeError, match='ROS_DOMAIN_ID must be an integer'):
+            get_port()
+
+
+def test_before_invocation_bound_method_taking_only_func():
+    events = []
+
+    def work():
+        events.append('work')
+        return 42
+
+    class Observer:
+
+        def record(self, func):
+            events.append(('hook', func.__name__))
+
+    observer = Observer()
+    wrapped = before_invocation(work, observer.record)
+    assert wrapped() == 42
+    assert events == [('hook', 'work'), 'work']
+    assert inspect.signature(wrapped) == inspect.signature(work)
+
+
+def test_before_invocation_bound_method_variants():
+    calls = []
+
+    def add(a, b=0):
+        return a + b
+
+    class Observer:
+
+        def notify(self):
+            calls.append('notify')
+
+        def record_varargs(self, *args):
+            calls.append(('varargs', args[0].__name__, args[1:]))
+
+        def record_all(self, func, *args, **kwargs):
+            calls.append(('all', func.__name__, args, kwargs))
+
+    observer = Observer()
+
+    wrapped_notify = before_invocation(add, observer.notify)
+    assert wrapped_notify(2, b=3) == 5
+
+    wrapped_varargs = before_invocation(add, observer.record_varargs)
+    assert wrapped_varargs(4, 5) == 9
+
+    wrapped_all = before_invocation(add, observer.record_all)
+    assert wrapped_all(6, b=7) == 13
+
+    assert calls == [
+        'notify',
+        ('varargs', 'add', (4, 5)),
+        ('all', 'add', (6,), {'b': 7}),
+    ]
+
+
+def test_before_invocation_classmethod_hooks():
+    calls = []
+
+    def work():
+        return 'ok'
+
+    class ClassObserver:
+
+        @classmethod
+        def notify(cls):
+            calls.append(('notify', cls.__name__))
+
+        @classmethod
+        def record(cls, func):
+            calls.append(('record', cls.__name__, func.__name__))
+
+    assert before_invocation(work, ClassObserver.notify)() == 'ok'
+    assert before_invocation(work, ClassObserver.record)() == 'ok'
+    assert calls == [
+        ('notify', 'ClassObserver'),
+        ('record', 'ClassObserver', 'work'),
+    ]
+
+
+def test_before_invocation_function_and_callable_object_hooks():
+    calls = []
+
+    def work(x):
+        return x * 2
+
+    def no_arg_hook():
+        calls.append('no_arg')
+
+    def full_hook(func, *args, **kwargs):
+        calls.append(('full', func.__name__, args, kwargs))
+
+    class CallableObserver:
+
+        def __call__(self, func, *args, **kwargs):
+            calls.append(('callable', func.__name__, args, kwargs))
+
+    assert before_invocation(work, no_arg_hook)(3) == 6
+    assert before_invocation(work, full_hook)(4) == 8
+    assert before_invocation(work, CallableObserver())(5) == 10
+    assert calls == [
+        'no_arg',
+        ('full', 'work', (4,), {}),
+        ('callable', 'work', (5,), {}),
+    ]
+
+
+@pytest.mark.parametrize('value,expected', [
+    ('true', True),
+    # rcl compares the value exactly, so these do not enable security.
+    ('True', False),
+    ('1', False),
+    ('false', False),
+    ('', False),
+    (None, False),
+])
+def test_is_security_enabled(monkeypatch, value, expected):
+    if value is None:
+        monkeypatch.delenv('ROS_SECURITY_ENABLE', raising=False)
+    else:
+        monkeypatch.setenv('ROS_SECURITY_ENABLE', value)
+    assert is_security_enabled() is expected

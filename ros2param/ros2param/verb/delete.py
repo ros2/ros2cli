@@ -81,3 +81,4 @@ class DeleteVerb(VerbExtension):
                 if result.reason:
                     msg += ': ' + result.reason
                 print(msg, file=sys.stderr)
+                return 1

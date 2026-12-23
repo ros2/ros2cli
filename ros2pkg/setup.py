@@ -5,7 +5,7 @@ package_name = 'ros2pkg'
 
 setup(
     name=package_name,
-    version='0.42.2',
+    version='0.43.0',
     packages=find_packages(exclude=['test']),
     data_files=[
         ('share/' + package_name, ['package.xml']),
@@ -16,8 +16,8 @@ setup(
     zip_safe=True,
     author='Dirk Thomas',
     author_email='dthomas@osrfoundation.org',
-    maintainer='Audrow Nash, Geoffrey Biggs',
-    maintainer_email='audrow@openrobotics.org, geoff@openrobotics.org',
+    maintainer='Geoffrey Biggs',
+    maintainer_email='geoff@openrobotics.org',
     url='https://github.com/ros2/ros2cli/tree/master/ros2pkg',
     download_url='https://github.com/ros2/ros2cli/releases',
     keywords=[],

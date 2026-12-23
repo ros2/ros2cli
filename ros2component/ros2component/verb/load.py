@@ -21,6 +21,7 @@ from ros2component.api import find_container_node_names
 from ros2component.api import load_component_into_container
 from ros2component.verb import VerbExtension
 
+from ros2node.api import get_absolute_node_name
 from ros2node.api import get_node_names
 
 
@@ -43,6 +44,7 @@ class LoadVerb(VerbExtension):
                  '(default: waits indefinitely)')
 
     def main(self, *, args):
+        args.container_node_name = get_absolute_node_name(args.container_node_name)
         with NodeStrategy(args) as node:
             container_node_names = find_container_node_names(
                 node=node, node_names=get_node_names(node=node)

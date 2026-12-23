@@ -195,6 +195,13 @@ def test_get_publisher_names_and_types_by_node(daemon_node):
     assert [TEST_TOPIC_NAME, [TEST_TOPIC_TYPE]] in topic_names_and_types
 
 
+def test_daemon_does_not_publish_on_rosout(daemon_node):
+    topic_names_and_types = daemon_node.get_publisher_names_and_types_by_node(
+        daemon_node.get_name(), daemon_node.get_namespace()
+    )
+    assert '/rosout' not in [name for name, _ in topic_names_and_types]
+
+
 def test_get_subscriber_names_and_types_by_node(daemon_node):
     topic_names_and_types = daemon_node.get_subscriber_names_and_types_by_node(
         TEST_NODE_NAME, TEST_NODE_NAMESPACE
@@ -394,6 +401,21 @@ def test_start_verb_exposes_timeout_argument():
     assert parser.parse_args([]).timeout == 2 * 60 * 60
     # A negative value is accepted and means "never time out".
     assert parser.parse_args(['--timeout', '-1']).timeout == -1
+
+
+@pytest.mark.parametrize('security_enable,warned', [('true', True), ('false', False)])
+def test_start_verb_warns_when_security_enabled(
+    monkeypatch, capsys, security_enable, warned
+):
+    monkeypatch.setenv('ROS_SECURITY_ENABLE', security_enable)
+    monkeypatch.setattr(
+        'ros2cli.verb.daemon.start.spawn_daemon', lambda *args, **kwargs: True)
+    parser = argparse.ArgumentParser()
+    StartVerb().add_arguments(parser, 'daemon')
+    StartVerb().main(args=parser.parse_args([]))
+    captured = capsys.readouterr()
+    assert captured.out == 'The daemon has been started\n'
+    assert ('ROS_SECURITY_ENABLE' in captured.err) is warned
 
 
 def test_daemon_shuts_down_after_inactivity_timeout():

@@ -275,7 +275,7 @@ class TestROS2TopicCLI(unittest.TestCase):
                 ' * /cmd_vel [geometry_msgs/msg/TwistStamped] 1 publisher',
                 ' * /defaults [test_msgs/msg/Defaults] 1 publisher',
                 ' * /parameter_events [rcl_interfaces/msg/ParameterEvent] 9 publishers',
-                ' * /rosout [rcl_interfaces/msg/Log] 9 publishers',
+                ' * /rosout [rcl_interfaces/msg/Log] 8 publishers',
                 ' * /unbounded_sequences [test_msgs/msg/UnboundedSequences] 1 publisher',
                 '',
                 'Subscribed topics:',
