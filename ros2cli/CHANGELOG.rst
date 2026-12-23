@@ -2,6 +2,30 @@
 Changelog for package ros2cli
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Fix empty and invalid ROS_DOMAIN_ID in the daemon (backport `#1403 <https://github.com/ros2/ros2cli/issues/1403>`_) (`#1456 <https://github.com/ros2/ros2cli/issues/1456>`_)
+  * Fix empty and invalid ROS_DOMAIN_ID in the daemon (`#1403 <https://github.com/ros2/ros2cli/issues/1403>`_)
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+  (cherry picked from commit ccc9fc598208e396154771b5e1b6e52de18ec0d9)
+  # Conflicts:
+  #	ros2cli/ros2cli/helpers.py
+  * Fix conflicts
+  Resolve get_ros_domain_id() to the rolling version, which also brings
+  the integer check from `#1296 <https://github.com/ros2/ros2cli/issues/1296>`_ that `#1403 <https://github.com/ros2/ros2cli/issues/1403>`_ builds on.
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  ---------
+  Co-authored-by: Alejandro Hernández Cordero <ahcorde@gmail.com>
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Don't parse pytest's arguments in test_default_arguments (`#1399 <https://github.com/ros2/ros2cli/issues/1399>`_) (`#1400 <https://github.com/ros2/ros2cli/issues/1400>`_)
+  parse_args() with no arguments parses sys.argv, which is pytest's
+  command line, so the test failed whenever pytest was given any
+  arguments.  Pass an empty list as the other tests in the file do.
+  (cherry picked from commit 2f1ec756d37f0a9ea44a9a7cad6ede0b289566f5)
+  Co-authored-by: Chris Lalancette <clalancette@gmail.com>
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Contributors: mergify[bot]
+
 0.40.11 (2026-12-07)
 --------------------
 
