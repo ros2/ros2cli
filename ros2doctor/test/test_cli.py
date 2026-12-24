@@ -17,17 +17,21 @@ from argparse import Namespace
 import socket
 import unittest
 import unittest.mock as mock
+import uuid
 
 from launch import LaunchDescription
 from launch.actions import ExecuteProcess
+from launch.actions import RegisterEventHandler
+from launch.actions import ResetEnvironment
+from launch.event_handlers import OnShutdown
 
 import launch_testing.actions
 import launch_testing.markers
+from launch_testing_ros.actions import EnableRmwIsolation
 
 import pytest
 
 from ros2doctor.verb.hello import DEFAULT_GROUP
-from ros2doctor.verb.hello import DEFAULT_PORT
 from ros2doctor.verb.hello import HelloMulticastUDPReceiver
 from ros2doctor.verb.hello import HelloMulticastUDPSender
 from ros2doctor.verb.hello import HelloVerb
@@ -42,10 +46,20 @@ def generate_test_description():
             cmd=['ros2', 'daemon', 'stop'],
             name='daemon-stop',
             on_exit=[
+                EnableRmwIsolation(),
+                RegisterEventHandler(OnShutdown(on_shutdown=[
+                    ResetEnvironment(),
+                ])),
                 launch_testing.actions.ReadyToTest()
             ]
         )
     ])
+
+
+def _free_port():
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        sock.bind(('', 0))
+        return sock.getsockname()[1]
 
 
 def _generate_expected_summary_table(hostname):
@@ -63,15 +77,16 @@ class TestROS2DoctorCLI(unittest.TestCase):
 
     def test_hello_single_host(self):
         """Run HelloVerb for one emit period on a single host."""
+        run_id = uuid.uuid4().hex
         args = Namespace()
-        args.topic = '/canyouhearme'
+        args.topic = f'/canyouhearme_{run_id}'
         args.emit_period = 0.1
         args.print_period = 1.0
         args.group = DEFAULT_GROUP
-        args.port = DEFAULT_PORT
+        args.port = _free_port()
         args.ttl = None
         args.once = True
-        hostname = '!nv@lid-n*de-n4me'
+        hostname = f'!nv@lid-n*de-n4me-{run_id}'
         with mock.patch('socket.gethostname', return_value=hostname):
             summary = SummaryTable()
             hello_verb = HelloVerb()
@@ -94,16 +109,16 @@ class TestROS2DoctorCLI(unittest.TestCase):
 
     def test_hello_single_host_custom_group_and_port(self):
         """Run HelloVerb with a custom multicast group and port."""
+        run_id = uuid.uuid4().hex
         group = '225.0.0.2'
-        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
-            sock.bind(('', 0))
-            port = sock.getsockname()[1]
+        port = _free_port()
         parser = ArgumentParser()
         hello_verb = HelloVerb()
         hello_verb.add_arguments(parser, 'ros2 doctor hello')
         args = parser.parse_args([
+            '--topic', f'/canyouhearme_{run_id}',
             '--group', group, '--port', str(port), '--once'])
-        hostname = '!nv@lid-n*de-n4me'
+        hostname = f'!nv@lid-n*de-n4me-{run_id}'
         with mock.patch('socket.gethostname', return_value=hostname), \
                 mock.patch(
                     'ros2doctor.verb.hello.HelloMulticastUDPSender',

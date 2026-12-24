@@ -151,3 +151,56 @@ def test_summary_table_wait_for_local_round_trip():
         assert summary.wait_for_local_round_trip(hostname, timeout=1.0)
     finally:
         timer.cancel()
+
+
+def test_once_waits_for_emit_period_before_printing():
+    hostname = 'local-host'
+    summary = SummaryTable()
+    args = _parser().parse_args(['--once'])
+    node = mock.MagicMock()
+    clock = mock.MagicMock()
+    now = mock.MagicMock()
+    now.__sub__.return_value = mock.MagicMock()
+    now.__sub__.return_value.__gt__.return_value = False
+    clock.now.return_value = now
+    node.get_clock.return_value = clock
+
+    emit_rate = mock.MagicMock()
+
+    def sleep_and_receive_other_host():
+        summary.increment_sub('otherhost')
+        summary.increment_receive('otherhost')
+
+    emit_rate.sleep.side_effect = sleep_and_receive_other_host
+    node.create_rate.return_value = emit_rate
+
+    direct_node_cm = mock.MagicMock()
+    direct_node_cm.__enter__.return_value = node
+    direct_node_cm.__exit__.return_value = False
+
+    def publish_local():
+        summary.increment_pub()
+        summary.increment_sub(hostname)
+
+    def send_local():
+        summary.increment_send()
+        summary.increment_receive(hostname)
+
+    publisher = mock.MagicMock()
+    publisher.publish.side_effect = publish_local
+    sender = mock.MagicMock()
+    sender.send.side_effect = send_local
+
+    with mock.patch('socket.gethostname', return_value=hostname), \
+            mock.patch('ros2doctor.verb.hello.DirectNode', return_value=direct_node_cm), \
+            mock.patch('ros2doctor.verb.hello.HelloPublisher', return_value=publisher), \
+            mock.patch('ros2doctor.verb.hello.HelloSubscriber'), \
+            mock.patch('ros2doctor.verb.hello.HelloMulticastUDPSender', return_value=sender), \
+            mock.patch('ros2doctor.verb.hello.HelloMulticastUDPReceiver'), \
+            mock.patch('ros2doctor.verb.hello.SingleThreadedExecutor'), \
+            mock.patch('ros2doctor.verb.hello.rclpy.ok', return_value=True):
+        HelloVerb().main(args=args, summary_table=summary)
+
+    emit_rate.sleep.assert_called_once_with()
+    assert summary._sub == {hostname: 1, 'otherhost': 1}
+    assert summary._receive == {hostname: 1, 'otherhost': 1}

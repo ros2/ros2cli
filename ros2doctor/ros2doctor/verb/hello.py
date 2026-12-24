@@ -137,6 +137,7 @@ class HelloVerb(VerbExtension):
                         prev_time = current_time
                     publisher.publish()
                     sender.send()
+                    emit_rate.sleep()
                     if args.once:
                         summary_table.wait_for_local_round_trip(
                             socket.gethostname(), timeout=ONCE_WAIT_TIMEOUT)
@@ -144,7 +145,6 @@ class HelloVerb(VerbExtension):
                             args.topic, args.print_period,
                             group=args.group, port=args.port)
                         break
-                    emit_rate.sleep()
             except KeyboardInterrupt:
                 pass
             finally:
