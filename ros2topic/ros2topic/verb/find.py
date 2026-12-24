@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import argparse
+
 from ros2cli.node.strategy import add_arguments as add_strategy_node_arguments
 from ros2cli.node.strategy import NodeStrategy
 
@@ -36,6 +38,8 @@ class FindVerb(VerbExtension):
         # duplicate the following argument from the command for visibility
         parser.add_argument(
             '--include-hidden-topics', action='store_true',
+            # keep the value of 'ros2 topic --include-hidden-topics' if not given here
+            default=argparse.SUPPRESS,
             help='Consider hidden topics as well')
 
     def main(self, *, args):
