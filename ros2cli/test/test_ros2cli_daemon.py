@@ -155,6 +155,10 @@ def daemon_node():
     shutdown_daemon(args=[], timeout=5.0)
 
 
+def test_rmw_implementation(daemon_node):
+    assert daemon_node.rmw_implementation == get_rmw_implementation_identifier()
+
+
 def test_get_name(daemon_node):
     assert 'daemon' in daemon_node.get_name()
 

@@ -68,6 +68,16 @@ def test_enforce_no_daemon(enforce_daemon_is_running):
         assert node._direct_node is not None
 
 
+def test_daemon_with_other_rmw(enforce_daemon_is_running, monkeypatch, capsys):
+    monkeypatch.setattr(
+        'ros2cli.node.strategy.rclpy.get_rmw_implementation_identifier',
+        lambda: 'rmw_other_cpp')
+    with NodeStrategy(args=[]) as node:
+        assert node._daemon_node is None
+        assert node._direct_node is not None
+    assert 'rmw_other_cpp' in capsys.readouterr().err
+
+
 @pytest.fixture
 def security_enabled(monkeypatch):
     # Without a keystore, rcl in Permissive mode falls back to an unsecured
