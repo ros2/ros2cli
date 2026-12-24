@@ -13,6 +13,7 @@
 # limitations under the License.
 
 from argparse import ArgumentParser
+import sys
 from typing import Optional
 
 import rclpy
@@ -155,7 +156,8 @@ def choose_qos(node, topic_name: str, qos_args):
                 'Some, but not all, publishers are offering '
                 'QoSReliabilityPolicy.RELIABLE. Falling back to '
                 'QoSReliabilityPolicy.BEST_EFFORT as it will connect '
-                'to all publishers'
+                'to all publishers',
+                file=sys.stderr
             )
         qos_profile.reliability = QoSReliabilityPolicy.BEST_EFFORT
 
@@ -168,7 +170,8 @@ def choose_qos(node, topic_name: str, qos_args):
                 'Some, but not all, publishers are offering '
                 'QoSDurabilityPolicy.TRANSIENT_LOCAL. Falling back to '
                 'QoSDurabilityPolicy.VOLATILE as it will connect '
-                'to all publishers'
+                'to all publishers',
+                file=sys.stderr
             )
         qos_profile.durability = QoSDurabilityPolicy.VOLATILE
 

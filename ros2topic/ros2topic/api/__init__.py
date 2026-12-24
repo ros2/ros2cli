@@ -13,6 +13,7 @@
 # limitations under the License.
 
 from argparse import ArgumentTypeError
+import sys
 from time import sleep
 from typing import Optional
 
@@ -113,7 +114,9 @@ def get_msg_class(node, topic, blocking=False, include_hidden_topics=False):
     if msg_class:
         return msg_class
     elif blocking:
-        print('WARNING: topic [%s] does not appear to be published yet' % topic)
+        print(
+            'WARNING: topic [%s] does not appear to be published yet' % topic,
+            file=sys.stderr)
         while rclpy.ok():
             msg_class = _get_msg_class(node, topic, include_hidden_topics)
             if msg_class:
@@ -121,7 +124,9 @@ def get_msg_class(node, topic, blocking=False, include_hidden_topics=False):
             else:
                 sleep(0.1)
     else:
-        print('WARNING: topic [%s] does not appear to be published yet' % topic)
+        print(
+            'WARNING: topic [%s] does not appear to be published yet' % topic,
+            file=sys.stderr)
     return None
 
 
