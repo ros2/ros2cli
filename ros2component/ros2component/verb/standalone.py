@@ -16,6 +16,9 @@ import platform
 import signal
 import uuid
 
+from rclpy.exceptions import InvalidNodeNameException
+from rclpy.validate_node_name import validate_node_name
+
 from ros2cli.node.direct import DirectNode
 from ros2cli.node.strategy import add_arguments
 
@@ -49,12 +52,35 @@ class StandaloneVerb(VerbExtension):
         )
 
     def main(self, *, args):
+        try:
+            validate_node_name(args.container_node_name)
+        except InvalidNodeNameException as ex:
+            return str(ex).replace('Invalid node name', 'Invalid container node name', 1)
+
         container = run_standalone_container(
             container_node_name=args.container_node_name,
             executor_type=args.executor_type, isolated=args.isolated)
 
-        with DirectNode(args) as node:
-            try:
+        def interrupt_container():
+            if container.poll() is not None:
+                return
+            if platform.system() == 'Windows':
+                container.send_signal(signal.CTRL_C_EVENT)
+            else:
+                container.send_signal(signal.SIGINT)
+
+        if platform.system() != 'Windows':
+            # Forward signals to the container, so that it stops with this process.
+            def forward_signal(sig, frame):
+                if container.poll() is None:
+                    container.send_signal(sig)
+                raise KeyboardInterrupt()
+            signal.signal(signal.SIGINT, forward_signal)
+            signal.signal(signal.SIGTERM, forward_signal)
+
+        error = None
+        try:
+            with DirectNode(args) as node:
                 load_component_into_container(
                     node=node, remote_container_node_name=args.container_node_name,
                     package_name=args.package_name, plugin_name=args.plugin_name,
@@ -62,13 +88,12 @@ class StandaloneVerb(VerbExtension):
                     log_level=args.log_level, remap_rules=args.remap_rules,
                     parameters=args.parameters, extra_arguments=args.extra_arguments
                 )
-            except RuntimeError as ex:
-                # In case the component fails to load, kill the container.
-                print('{}, interrupting container node'.format(ex))
-                if platform.system() == 'Windows':
-                    container.send_signal(signal.CTRL_C_EVENT)
-                else:
-                    container.send_signal(signal.SIGINT)
+        except RuntimeError as ex:
+            # In case the component fails to load, stop the container.
+            error = str(ex)
+            interrupt_container()
+        except KeyboardInterrupt:
+            interrupt_container()
 
         while container.returncode is None:
             try:
@@ -77,4 +102,9 @@ class StandaloneVerb(VerbExtension):
                 # the subprocess will also receive the signal and should shut down
                 # therefore we continue here until the process has finished
                 pass
+        if error is not None:
+            return error
+        if container.returncode < 0:
+            # exit like a shell does for a process terminated by a signal
+            return 128 - container.returncode
         return container.returncode
