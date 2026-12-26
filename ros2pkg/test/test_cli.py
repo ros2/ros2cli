@@ -89,17 +89,19 @@ class TestROS2PkgCLI(unittest.TestCase):
         with self.launch_pkg_command(arguments=['list']) as pkg_command:
             assert pkg_command.wait_for_shutdown(timeout=2)
         assert pkg_command.exit_code == launch_testing.asserts.EXIT_OK
-        output_lines = pkg_command.output.splitlines()
+        output_lines = pkg_command.stdout.splitlines()
         assert all(pkg in output_lines for pkg in some_cli_packages)
+        assert not pkg_command.stderr
 
     def test_package_prefix(self):
         with self.launch_pkg_command(arguments=['prefix', 'ros2cli']) as pkg_command:
             assert pkg_command.wait_for_shutdown(timeout=2)
         assert pkg_command.exit_code == launch_testing.asserts.EXIT_OK
-        output_lines = pkg_command.output.splitlines()
+        output_lines = pkg_command.stdout.splitlines()
         assert len(output_lines) == 1
         prefix_path = output_lines[0]
         assert os.path.isdir(prefix_path)
+        assert not pkg_command.stderr
 
     def test_not_a_package_prefix(self):
         with self.launch_pkg_command(arguments=['prefix', 'not_a_package']) as pkg_command:
@@ -107,17 +109,19 @@ class TestROS2PkgCLI(unittest.TestCase):
         assert pkg_command.exit_code == 1
         assert launch_testing.tools.expect_output(
             expected_lines=["Package 'not_a_package' not found"],
-            text=pkg_command.output,
+            text=pkg_command.stderr,
             strict=True
         )
+        assert not pkg_command.stdout
 
     def test_xml(self):
         with self.launch_pkg_command(arguments=['xml', 'ros2cli']) as pkg_command:
             assert pkg_command.wait_for_shutdown(timeout=2)
         assert pkg_command.exit_code == launch_testing.asserts.EXIT_OK
-        root = ET.XML(pkg_command.output)
+        root = ET.XML(pkg_command.stdout)
         assert root.tag == 'package'
         assert root.find('name').text == 'ros2cli'
+        assert not pkg_command.stderr
 
     def test_xml_tag(self):
         with self.launch_pkg_command(
@@ -125,8 +129,9 @@ class TestROS2PkgCLI(unittest.TestCase):
         ) as pkg_command:
             assert pkg_command.wait_for_shutdown(timeout=2)
         assert pkg_command.exit_code == launch_testing.asserts.EXIT_OK
-        assert pkg_command.output.splitlines() == [
+        assert pkg_command.stdout.splitlines() == [
             'Framework for ROS 2 command line tools.']
+        assert not pkg_command.stderr
 
     def test_xml_tag_with_children(self):
         with self.launch_pkg_command(
@@ -134,9 +139,10 @@ class TestROS2PkgCLI(unittest.TestCase):
         ) as pkg_command:
             assert pkg_command.wait_for_shutdown(timeout=2)
         assert pkg_command.exit_code == launch_testing.asserts.EXIT_OK
-        root = ET.XML(pkg_command.output)
+        root = ET.XML(pkg_command.stdout)
         assert root.tag == 'export'
         assert root.find('build_type').text == 'ament_python'
+        assert not pkg_command.stderr
 
     def test_not_a_package_xml(self):
         with self.launch_pkg_command(arguments=['xml', 'not_a_package']) as pkg_command:
@@ -144,9 +150,10 @@ class TestROS2PkgCLI(unittest.TestCase):
         assert pkg_command.exit_code == 1
         assert launch_testing.tools.expect_output(
             expected_lines=["Package 'not_a_package' not found"],
-            text=pkg_command.output,
+            text=pkg_command.stderr,
             strict=True
         )
+        assert not pkg_command.stdout
 
     def test_create_package_destination_is_a_file(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -162,7 +169,7 @@ class TestROS2PkgCLI(unittest.TestCase):
             ) as pkg_command:
                 assert pkg_command.wait_for_shutdown(timeout=5)
             assert pkg_command.exit_code == 1
-            assert 'Unable to create the package:' in pkg_command.output
+            assert 'Unable to create the package:' in pkg_command.stderr
             assert 'Traceback' not in pkg_command.output
 
     def test_create_package_ament_cmake(self):
@@ -218,9 +225,10 @@ class TestROS2PkgCLI(unittest.TestCase):
                         '.', 'a_test_package', 'include', 'a_test_package', 'visibility_control.h'
                     ),
                 ],
-                text=pkg_command.output,
+                text=pkg_command.stdout,
                 strict=True
             )
+            assert not pkg_command.stderr
             # Check layout
             assert os.path.isdir(os.path.join(tmpdir, 'a_test_package'))
             assert os.path.isfile(os.path.join(tmpdir, 'a_test_package', 'package.xml'))
@@ -312,9 +320,10 @@ class TestROS2PkgCLI(unittest.TestCase):
                         '.', 'a_test_package', 'include', 'a_test_package', 'visibility_control.h'
                     ),
                 ],
-                text=pkg_command.output,
+                text=pkg_command.stdout,
                 strict=True
             )
+            assert not pkg_command.stderr
             # Check layout
             assert os.path.isdir(os.path.join(tmpdir, 'a_test_package'))
             assert os.path.isfile(os.path.join(tmpdir, 'a_test_package', 'package.xml'))
