@@ -48,8 +48,9 @@ See :doc:`tutorials` for how to build and run it.
      (``CMakeLists.txt``, ``src/``, ``include/<package>/``).
    * ``ament_python``: a Python package (``setup.py``, ``setup.cfg``,
      ``<package>/``, ``resource/`` and linter tests in ``test/``).
-     Use underscores instead of hyphens in package, node and library names
-     so they can be used in Python import statements.
+     Package, node and library names must each be a valid Python identifier
+     and cannot be Python keywords.
+     Use underscores instead of hyphens, spaces or dots.
      A package of this type cannot be named ``test``.
    * ``cmake``: a plain CMake C++ package, without ament.
    * ``ament_cargo``: a Rust package (``Cargo.toml``, ``src/main.rs``) that
