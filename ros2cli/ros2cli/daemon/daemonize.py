@@ -79,7 +79,7 @@ def main():
     return callable_()
 
 
-def daemonize(callable_, tags={}, timeout=None, debug=False):
+def daemonize(callable_, tags=None, timeout=None, debug=False):
     """
     Spawn a callable object as a daemon.
 
@@ -100,6 +100,8 @@ def daemonize(callable_, tags={}, timeout=None, debug=False):
       detached and share both `stdout` and `stderr` streams
       with its parent process.
     """
+    if tags is None:
+        tags = {}
     # Use daemon `main()` function
     prog = f'from {__name__} import main; main()'
     cmd = [sys.executable, '-c', prog]
