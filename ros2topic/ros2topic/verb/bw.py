@@ -90,7 +90,9 @@ class BwVerb(VerbExtension):
             '--all', '-a',
             dest='all_topics', default=False, action='store_true',
             help='subscribe to all available topics')
-        add_qos_arguments(parser, 'subscribe', 'sensor_data')
+        add_qos_arguments(
+            parser, 'subscribe', 'sensor_data',
+            ' / compatible profile with running endpoints')
         parser.add_argument(
             '--window', '-w', dest='window_size', type=positive_int, default=DEFAULT_WINDOW_SIZE,
             help='maximum window size, in # of messages, for calculating rate '
@@ -303,7 +305,9 @@ def _rostopic_bw(node, topics, qos_args, window_size=DEFAULT_WINDOW_SIZE, all_to
 
         if msg_class is None:
             topics_to_be_removed.append(topic)
-            print('WARNING: failed to find message type for topic [%s]' % topic)
+            print(
+                'WARNING: failed to find message type for topic [%s]' % topic,
+                file=sys.stderr)
             continue
 
         qos_profile = choose_qos(node, topic_name=topic, qos_args=qos_args)
