@@ -182,12 +182,25 @@ Start a new container and load one component into it:
    ...
 
 The command keeps running, with the container, until ``Ctrl-C``.
+``SIGINT`` and ``SIGTERM`` are forwarded to the container, so stopping the
+command also stops the container.
+If the component fails to load, the container is stopped and the error is
+reported:
+
+.. code-block:: console
+
+   $ ros2 component standalone composition composition::Nope
+   [ERROR] [1796943771.223680690] [standalone_container_e80f434ab41b]: Failed to find class with the requested plugin name 'composition::Nope' in the loaded library
+   [INFO] [1796943771.225873324] [rclcpp]: signal_handler(signum=2)
+   Failed to load component: Failed to find class with the requested plugin name.
+
 It accepts the same component options as ``load`` (``-n``,
 ``--node-namespace``, ``-r``, ``-p``, ``--log-level``, ``-e``), and:
 
 ``-c CONTAINER_NODE_NAME``, ``--container-node-name CONTAINER_NODE_NAME``
    The name of the container node, without a leading ``/``
    (default ``standalone_container_`` followed by a random ID).
+   An invalid name is reported before starting the container.
 
 ``--executor-type {single-threaded,multi-threaded,events-cbg}``
    The executor of the container (default ``single-threaded``).
