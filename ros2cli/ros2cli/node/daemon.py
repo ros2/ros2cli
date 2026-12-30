@@ -26,6 +26,7 @@ from ros2cli.daemon.daemonize import daemonize
 from ros2cli.helpers import get_ros_domain_id
 from ros2cli.helpers import wait_for
 
+from ros2cli.xmlrpc.client import Fault
 from ros2cli.xmlrpc.client import ServerProxy
 
 
@@ -53,6 +54,15 @@ class DaemonNode:
     @property
     def methods(self):
         return self._methods
+
+    @property
+    def rmw_implementation(self):
+        """Return the RMW implementation of the daemon, or None if unknown."""
+        try:
+            return self._proxy.system.rmw_implementation()
+        except Fault:
+            # daemon started by an older version of ros2cli
+            return None
 
     def __enter__(self):
         self._proxy.__enter__()
