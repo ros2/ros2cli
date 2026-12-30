@@ -212,9 +212,7 @@ Testing communication between hosts
 
 Run it on every host that should communicate, and stop it with ``Ctrl-C``.
 Every period, it prints the messages it published and sent, and the
-messages it received from each of the other hosts.
-Messages from the same host are not counted, so on a single host the lists
-are empty:
+messages it received from each host (including the same host):
 
 .. code-block:: console
 
@@ -223,9 +221,11 @@ are empty:
    Topic: /canyouhearme, Published Msg Count: 10
    Subscribed from:
                    Hostname             Msg Count /1.0s
+                   my-host              10
    Multicast Group/Port: 225.0.0.1/49150, Sent Msg Count: 10
    Received from:
                    Hostname             Msg Count /1.0s
+                   my-host              10
    ------------------------------------------------------------
 
 ``-t TOPIC``, ``--topic TOPIC``

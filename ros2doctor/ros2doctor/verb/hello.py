@@ -32,6 +32,7 @@ from std_msgs.msg import String
 
 DEFAULT_GROUP = '225.0.0.1'
 DEFAULT_PORT = 49150
+ONCE_WAIT_TIMEOUT = 5.0
 
 NODE_NAME_PREFIX = \
     f"ros2doctor_{re.sub(r'[^0-9a-zA-Z_]', '_', socket.gethostname())}_{os.getpid()}"
@@ -138,6 +139,8 @@ class HelloVerb(VerbExtension):
                     sender.send()
                     emit_rate.sleep()
                     if args.once:
+                        summary_table.wait_for_local_round_trip(
+                            socket.gethostname(), timeout=ONCE_WAIT_TIMEOUT)
                         summary_table.format_print_summary(
                             args.topic, args.print_period,
                             group=args.group, port=args.port)
@@ -184,9 +187,8 @@ class HelloSubscriber:
 
     def _callback(self, msg):
         msg_data = msg.data.split()
-        pub_hostname = msg_data[-1]
-        if pub_hostname != socket.gethostname():
-            self._summary_table.increment_sub(pub_hostname)
+        if msg_data:
+            self._summary_table.increment_sub(msg_data[-1])
 
 
 class HelloMulticastUDPSender:
@@ -262,7 +264,7 @@ class HelloMulticastUDPReceiver:
                 return
             last_receive_time = time.monotonic()
             words = data.decode('utf-8', errors='replace').split()
-            if words and words[-1] != socket.gethostname():
+            if words:
                 self._summary_table.increment_receive(words[-1])
 
     def shutdown(self):
@@ -279,6 +281,7 @@ class SummaryTable:
     def __init__(self):
         """Initialize empty summary table."""
         self.lock = threading.Lock()
+        self._condition = threading.Condition(self.lock)
         self._pub = 0
         self._send = 0
         self._sub = {}
@@ -298,12 +301,13 @@ class SummaryTable:
             self._pub += 1
 
     def increment_sub(self, hostname):
-        """Increment subscribed msg count from different host(s)."""
-        with self.lock:
+        """Increment subscribed msg count from host(s)."""
+        with self._condition:
             if hostname not in self._sub:
                 self._sub[hostname] = 1
             else:
                 self._sub[hostname] += 1
+            self._condition.notify_all()
 
     def increment_send(self):
         """Increment multicast-sent msg count."""
@@ -311,12 +315,20 @@ class SummaryTable:
             self._send += 1
 
     def increment_receive(self, hostname):
-        """Increment multicast-received msg count from different host(s)."""
-        with self.lock:
+        """Increment multicast-received msg count from host(s)."""
+        with self._condition:
             if hostname not in self._receive:
                 self._receive[hostname] = 1
             else:
                 self._receive[hostname] += 1
+            self._condition.notify_all()
+
+    def wait_for_local_round_trip(self, hostname, timeout):
+        """Wait until local topic and multicast messages have both been observed."""
+        with self._condition:
+            return self._condition.wait_for(
+                lambda: hostname in self._sub and hostname in self._receive,
+                timeout=timeout)
 
     def format_print_summary(self, topic, print_period, *, group=DEFAULT_GROUP, port=DEFAULT_PORT):
         """Print content in a table format."""
