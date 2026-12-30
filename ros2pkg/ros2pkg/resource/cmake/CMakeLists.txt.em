@@ -117,3 +117,10 @@ install(EXPORT export_@(project_name)
   FILE export_@(project_name).cmake
   COMPONENT dev)
 @[end if]@
+
+# Install the package.xml and register the package in the ament index,
+# so that tools like `ros2 pkg` and `ros2 run` can find it.
+install(FILES package.xml DESTINATION share/${PROJECT_NAME})
+file(WRITE "${PROJECT_BINARY_DIR}/ament_index/${PROJECT_NAME}" "")
+install(FILES "${PROJECT_BINARY_DIR}/ament_index/${PROJECT_NAME}"
+  DESTINATION share/ament_index/resource_index/packages)
