@@ -15,6 +15,8 @@
 import time
 from typing import Optional
 
+import argcomplete
+
 import rclpy
 from rclpy.qos import QoSPresetProfiles
 from rclpy.qos import QoSProfile
@@ -23,6 +25,7 @@ from ros2cli.helpers import collect_stdin
 from ros2cli.node import NODE_NAME_PREFIX
 from ros2cli.qos import add_qos_arguments
 from ros2cli.qos import profile_configure_short_keys
+from ros2cli.yaml_completion import YamlCompletionFinder
 
 from ros2service.api import ServiceNameCompleter
 from ros2service.api import ServicePrototypeCompleter
@@ -67,6 +70,10 @@ class CallVerb(VerbExtension):
             '--timeout', metavar='N', type=float,
             help='Maximum time to wait for service response in seconds. '
                  'If not specified, waits indefinitely.')
+        # Use the custom completion finder so the quoted YAML
+        # prototype is not escaped by argcomplete
+        argcomplete.autocomplete = YamlCompletionFinder(parser)
+
         add_qos_arguments(parser, 'service client', 'services_default')
 
     def main(self, *, args):
