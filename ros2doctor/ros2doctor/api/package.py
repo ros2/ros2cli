@@ -117,14 +117,18 @@ def compare_versions(result: Result, local_packages: dict, distro_packages: dict
             continue  # Logging is already done by missing_local/missing_req
 
         try:
-            local_ver = version.parse(local_ver_str).base_version
+            local_ver = version.parse(local_ver_str)
         except version.InvalidVersion:
             doctor_warn(f"Failed to parse local version '{local_ver_str}' of package '{name}'")
+            continue
         try:
-            latest_ver = version.parse(latest_ver_str).base_version
+            latest_ver = version.parse(latest_ver_str)
         except version.InvalidVersion:
             doctor_warn(f"Failed to parse latest version '{latest_ver_str}' of package '{name}'")
+            continue
 
+        local_ver = version.parse(local_ver.base_version)
+        latest_ver = version.parse(latest_ver.base_version)
         if local_ver < latest_ver:
             doctor_warn(
                 f'{name} has been updated to a new version.'
@@ -170,6 +174,14 @@ class PackageCheck(DoctorCheck):
         return result
 
 
+def _base_version(version_str: str) -> str:
+    """Return the base version of a version string, or the string if it is not valid."""
+    try:
+        return version.parse(version_str).base_version
+    except version.InvalidVersion:
+        return version_str
+
+
 class PackageReport(DoctorReport):
     """Report local package versions and release versions on rosdistro."""
 
@@ -186,9 +198,9 @@ class PackageReport(DoctorReport):
         for name, local_ver in local_package_vers.items():
             latest_ver = distro_package_vers.get(name, '')
             if local_ver:
-                local_ver = version.parse(local_ver).base_version
+                local_ver = _base_version(local_ver)
             if latest_ver:
-                latest_ver = version.parse(latest_ver).base_version
+                latest_ver = _base_version(latest_ver)
             else:
                 latest_ver = 'N/A'
             report.add_to_report(name, f'latest={latest_ver}, local={local_ver}')
