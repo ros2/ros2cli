@@ -15,6 +15,8 @@
 import sys
 
 from ros2cli.helpers import is_security_enabled
+from ros2cli.node.daemon import check_daemon_environment
+from ros2cli.node.daemon import DaemonNode
 from ros2cli.node.daemon import spawn_daemon
 from ros2cli.verb.daemon import VerbExtension
 
@@ -47,3 +49,6 @@ class StartVerb(VerbExtension):
                     file=sys.stderr)
         else:
             print('The daemon is already running')
+            with DaemonNode(args) as node:
+                if node.connected:
+                    check_daemon_environment(node)

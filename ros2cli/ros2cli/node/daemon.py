@@ -17,12 +17,14 @@ import functools
 import os
 import platform
 import socket
+import sys
 
 import rclpy
 
 import ros2cli.daemon as daemon
 from ros2cli.daemon.daemonize import daemonize
 
+from ros2cli.helpers import get_discovery_environment
 from ros2cli.helpers import get_ros_domain_id
 from ros2cli.helpers import wait_for
 
@@ -64,6 +66,15 @@ class DaemonNode:
             # daemon started by an older version of ros2cli
             return None
 
+    @property
+    def discovery_environment(self):
+        """Return digests of the discovery variables of the daemon, or None if unknown."""
+        try:
+            return self._proxy.system.discovery_environment()
+        except Fault:
+            # daemon started by an older version of ros2cli
+            return None
+
     def __enter__(self):
         self._proxy.__enter__()
         return self
@@ -73,6 +84,50 @@ class DaemonNode:
 
     def __exit__(self, exc_type, exc_value, traceback):
         self._proxy.__exit__(exc_type, exc_value, traceback)
+
+
+_shown_warnings = set()
+
+
+def check_daemon_environment(daemon_node):
+    """
+    Check that the daemon was started with the current RMW and discovery settings.
+
+    If it was not, print a warning, once per process.
+
+    :param daemon_node: a connected `DaemonNode`.
+    :return: `True` if the daemon can be used, `False` otherwise.
+    """
+    try:
+        daemon_rmw = daemon_node.rmw_implementation
+        daemon_environment = daemon_node.discovery_environment
+    except (ConnectionError, TimeoutError):
+        # The daemon stopped since the connection was checked
+        return False
+
+    rmw = rclpy.get_rmw_implementation_identifier()
+    if daemon_rmw is not None and daemon_rmw != rmw:
+        warning = (
+            f'Warning: the ros2 daemon uses {daemon_rmw}, not {rmw}, so it is not used. '
+            'Run `ros2 daemon stop` to restart it with the current RMW implementation.')
+    elif daemon_environment is not None:
+        # Skip variables that only one of the two versions of ros2cli knows
+        changed = [
+            name for name, value in sorted(get_discovery_environment().items())
+            if daemon_environment.get(name, value) != value]
+        if not changed:
+            return True
+        warning = (
+            f"Warning: {', '.join(changed)} changed since the ros2 daemon started, "
+            'so it is not used. '
+            'Run `ros2 daemon stop` to restart it with the current environment.')
+    else:
+        return True
+
+    if warning not in _shown_warnings:
+        _shown_warnings.add(warning)
+        print(warning, file=sys.stderr)
+    return False
 
 
 def is_daemon_running(args):

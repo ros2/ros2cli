@@ -39,7 +39,7 @@ import rclpy
 from rclpy.utilities import get_available_rmw_implementations
 
 from ros2cli.helpers import get_rmw_additional_env
-from ros2cli.node.strategy import NodeStrategy
+from ros2cli.node.daemon import DaemonNode
 
 
 TEST_NODE = 'test_node'
@@ -119,7 +119,7 @@ class TestVerbLoadAllNodes(unittest.TestCase):
 
     def setUp(self):
         start_time = time.time()
-        with NodeStrategy(None) as node:
+        with DaemonNode(None) as node:
             while (time.time() - start_time) < TEST_TIMEOUT:
                 try:
                     services = node.get_service_names_and_types_by_node(

@@ -19,6 +19,7 @@ import uuid
 import rclpy
 
 from ros2cli.helpers import before_invocation
+from ros2cli.helpers import get_discovery_environment
 from ros2cli.helpers import get_ros_domain_id
 
 from ros2cli.node.network_aware import NetworkAwareNode
@@ -162,6 +163,10 @@ def serve(server: LocalXMLRPCServer, *, timeout: float = 2 * 60 * 60):
         # let clients check that they use the same RMW implementation
         server.register_function(
             rclpy.get_rmw_implementation_identifier, 'system.rmw_implementation')
+
+        # let clients check that they would discover the same nodes
+        server.register_function(
+            get_discovery_environment, 'system.discovery_environment')
 
         daemon_logger.info(
             f'Serving XML-RPC on {get_xmlrpc_server_url(server.server_address)}')

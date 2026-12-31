@@ -14,6 +14,7 @@
 
 from argparse import ArgumentTypeError
 import functools
+import hashlib
 import inspect
 import os
 import shutil
@@ -45,6 +46,41 @@ def is_security_enabled() -> bool:
     ``ROS_SECURITY_ENABLE`` environment variable is exactly ``true``.
     """
     return os.environ.get('ROS_SECURITY_ENABLE', '') == 'true'
+
+
+# Variables read at startup that change which nodes a process discovers.
+# ROS_DOMAIN_ID is not listed because each domain has its own daemon.
+DISCOVERY_ENVIRONMENT_VARIABLES = (
+    'CYCLONEDDS_URI',
+    'FASTDDS_BUILTIN_TRANSPORTS',
+    'FASTDDS_DEFAULT_PROFILES_FILE',
+    'FASTDDS_ENVIRONMENT_FILE',
+    'RMW_CONNEXT_INITIAL_PEERS',
+    'ROS2_EASY_MODE',
+    'ROS_AUTOMATIC_DISCOVERY_RANGE',
+    'ROS_DISCOVERY_SERVER',
+    'ROS_SECURITY_ENABLE',
+    'ROS_STATIC_PEERS',
+    'ROS_SUPER_CLIENT',
+    'ZENOH_CONFIG_OVERRIDE',
+    'ZENOH_SESSION_CONFIG_URI',
+)
+
+
+def get_discovery_environment() -> Dict[str, str]:
+    """
+    Get a digest of each environment variable that affects discovery.
+
+    Digests are enough to find differences, and avoid sharing values that may
+    contain credentials with other local processes.
+    """
+    values = {name: os.environ.get(name, '') for name in DISCOVERY_ENVIRONMENT_VARIABLES}
+    # Different values with the same meaning
+    values['ROS_AUTOMATIC_DISCOVERY_RANGE'] = values['ROS_AUTOMATIC_DISCOVERY_RANGE'] or 'SUBNET'
+    values['ROS_SECURITY_ENABLE'] = str(is_security_enabled())
+    return {
+        name: hashlib.sha256(os.fsencode(value)).hexdigest()
+        for name, value in values.items()}
 
 
 def wait_for(predicate, timeout, period=0.1):
