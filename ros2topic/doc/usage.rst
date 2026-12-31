@@ -187,6 +187,8 @@ Selecting what is printed
    Only print the messages for which the Python expression ``EXPR`` is
    true.
    The message is available as ``m``.
+   Only a restricted subset of Python is supported: attributes must be message
+   fields, and only common builtins and string methods can be called.
 
    .. code-block:: console
 
@@ -440,6 +442,7 @@ subscribing to the next one.
 ``--filter EXPR``
    Only count the messages for which the Python expression ``EXPR`` is true
    (the message is ``m``).
+   The same restrictions as for ``ros2 topic echo --filter`` apply.
 
 ``--wall-time``
    Use the wall clock, for example when ``/clock`` is not published in

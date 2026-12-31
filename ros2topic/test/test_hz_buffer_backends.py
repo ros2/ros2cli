@@ -20,6 +20,8 @@ import pytest
 
 from ros2topic.verb import hz
 
+from std_msgs.msg import Header
+
 
 @pytest.mark.parametrize(('backends', 'expected_backends'), [
     (None, None),
@@ -77,7 +79,13 @@ def test_hz_buffer_backends(monkeypatch, backends, expected_backends, filtered, 
 
         # Timing and metadata filters must not inspect the payload.
         class Message:
-            header = SimpleNamespace(frame_id='camera')
+
+            def __init__(self, frame_id):
+                self.header = Header(frame_id=frame_id)
+
+            @classmethod
+            def get_fields_and_field_types(cls):
+                return {'header': 'std_msgs/Header', 'data': 'sequence<uint8>'}
 
             @property
             def data(self):
@@ -85,9 +93,9 @@ def test_hz_buffer_backends(monkeypatch, backends, expected_backends, filtered, 
 
         callback = call.args[2]
         if filtered:
-            callback(SimpleNamespace(header=SimpleNamespace(frame_id='other')))
-        callback(Message())
-        callback(Message())
+            callback(Message('other'))
+        callback(Message('camera'))
+        callback(Message('camera'))
         stats = callback.func.__self__.get_hz(topic)
         assert stats[0] * 1e9 == pytest.approx(1.0)
         assert stats[4] == 1

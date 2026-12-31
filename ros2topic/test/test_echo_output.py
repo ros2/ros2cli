@@ -14,7 +14,7 @@
 
 
 from geometry_msgs.msg import Point
-from ros2topic.verb.echo import _expr_eval
+from ros2topic.filter_expression import compile_filter
 from ros2topic.verb.echo import EchoVerb
 from std_msgs.msg import Int32MultiArray
 
@@ -30,7 +30,7 @@ INFO = {
 def make_echo(fields=(), filter_expr=None, csv=False, include_message_info=False):
     echo = EchoVerb()
     echo.fields_list = [field.split('.') for field in fields]
-    echo.filter_fn = _expr_eval(filter_expr) if filter_expr else None
+    echo.filter_fn = compile_filter(filter_expr) if filter_expr else None
     echo.csv = csv
     echo.include_message_info = include_message_info
     echo.truncate_length = 128
