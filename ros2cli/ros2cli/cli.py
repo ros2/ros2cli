@@ -16,6 +16,9 @@
 import argparse
 import builtins
 import functools
+import io
+import os
+import select
 import signal
 import sys
 
@@ -23,6 +26,54 @@ from rclpy.executors import ExternalShutdownException
 
 from ros2cli.color import ColorState
 from ros2cli.command import add_subparsers_on_demand
+
+
+def _redirect_stdout_to_devnull():
+    try:
+        devnull = os.open(os.devnull, os.O_WRONLY)
+    except OSError:
+        return
+    try:
+        os.dup2(devnull, sys.stdout.fileno())
+    except (AttributeError, io.UnsupportedOperation, ValueError, OSError):
+        pass
+    finally:
+        os.close(devnull)
+
+
+def _is_stdout_broken_pipe():
+    if not hasattr(select, 'poll'):
+        return False
+    try:
+        fd = sys.stdout.fileno()
+    except (AttributeError, io.UnsupportedOperation, ValueError):
+        return False
+    try:
+        poller = select.poll()
+        poller.register(fd, select.POLLERR)
+        return bool(poller.poll(0))
+    except OSError:
+        return False
+
+
+def _silence_broken_pipe():
+    """
+    Silence a broken stdout pipe by redirecting it to ``os.devnull``.
+
+    :return: ``True`` if ``sys.stdout`` is broken and was silenced,
+      ``False`` otherwise.
+    """
+    if sys.stdout is None or getattr(sys.stdout, 'closed', False):
+        return False
+    try:
+        sys.stdout.flush()
+    except BrokenPipeError:
+        _redirect_stdout_to_devnull()
+        return True
+    if _is_stdout_broken_pipe():
+        _redirect_stdout_to_devnull()
+        return True
+    return False
 
 
 def main(*, script_name='ros2', argv=None, description=None, extension=None):
@@ -73,7 +124,12 @@ def main(*, script_name='ros2', argv=None, description=None, extension=None):
         autocomplete(parser, exclude=['-h', '--help'], always_complete_options=False)
 
     # parse the command line arguments
-    args = parser.parse_args(args=argv)
+    try:
+        args = parser.parse_args(args=argv)
+    except SystemExit as e:
+        if _silence_broken_pipe() and e.code in (None, 0):
+            return 1
+        raise
 
     # apply color setting: --color flag takes precedence over ROS2CLI_COLOR_OUTPUT.
     ColorState.set_from_args(args.color)
@@ -96,6 +152,8 @@ def main(*, script_name='ros2', argv=None, description=None, extension=None):
     # handle the case that no command was passed
     if extension is None:
         parser.print_help()
+        if _silence_broken_pipe():
+            return 1
         return 0
 
     # call the main method of the extension
@@ -105,6 +163,13 @@ def main(*, script_name='ros2', argv=None, description=None, extension=None):
         rc = signal.SIGINT
     except ExternalShutdownException:
         rc = signal.SIGTERM
+    except BrokenPipeError:
+        if not _silence_broken_pipe():
+            raise
+        rc = 1
     except RuntimeError as e:
         rc = str(e)
+    else:
+        if _silence_broken_pipe() and rc in (None, 0):
+            rc = 1
     return rc
