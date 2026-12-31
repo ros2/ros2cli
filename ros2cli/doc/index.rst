@@ -188,18 +188,16 @@ Environment variables
    (same as ``--color``).
 
 ``ROS_AUTOMATIC_DISCOVERY_RANGE`` / ``ROS_STATIC_PEERS``
-   If discovery is disabled (``ROS_AUTOMATIC_DISCOVERY_RANGE=OFF``) and no
-   static peers are set, commands print a warning because their results will
-   be empty:
+   If discovery is disabled (``ROS_AUTOMATIC_DISCOVERY_RANGE=OFF``), commands
+   print a warning because their results will be empty. ``ROS_STATIC_PEERS``
+   is ignored while the range is ``OFF``:
 
    .. code-block:: console
 
       $ ROS_AUTOMATIC_DISCOVERY_RANGE=OFF ros2 node list --no-daemon
-      Warning: ROS_AUTOMATIC_DISCOVERY_RANGE=OFF with no ROS_STATIC_PEERS configured.
-      No discovery mechanism is available. Results will be empty.
-      Either:
-        - Set ROS_STATIC_PEERS to specify peers explicitly, or
-        - Change ROS_AUTOMATIC_DISCOVERY_RANGE to LOCALHOST or SUBNET
+      Warning: ROS_AUTOMATIC_DISCOVERY_RANGE=OFF, so no other nodes will be discovered.
+      ROS_STATIC_PEERS is ignored while the range is OFF.
+      Change ROS_AUTOMATIC_DISCOVERY_RANGE to LOCALHOST or SUBNET to use discovery.
 
 Shell completion
 ----------------
