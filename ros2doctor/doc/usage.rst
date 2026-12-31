@@ -21,7 +21,7 @@ and then a summary:
 
    $ ros2 doctor --exclude-packages
 
-   All 4 checks passed
+   All 7 checks passed
 
 A check only fails when it finds an error.
 Warnings are printed, but do not make the check fail.
@@ -32,7 +32,7 @@ With a talker running and nobody listening:
    $ ros2 doctor --exclude-packages
    /opt/ros/rolling/lib/python3.12/site-packages/ros2doctor/api/topic.py: 42: UserWarning: Publisher without subscriber detected on /chatter.
 
-   All 4 checks passed
+   All 7 checks passed
 
 ``--include-warnings`` (``-iw``) makes a check fail also when it finds a
 warning:
@@ -42,7 +42,7 @@ warning:
    $ ros2 doctor --exclude-packages --include-warnings
    /opt/ros/rolling/lib/python3.12/site-packages/ros2doctor/api/topic.py: 42: UserWarning: Publisher without subscriber detected on /chatter.
 
-   1/4 check(s) failed
+   1/7 check(s) failed
 
    Failed modules: topic
 
@@ -60,7 +60,7 @@ can print hundreds of lines.
 
    $ ros2 wtf -ep
 
-   All 4 checks passed
+   All 7 checks passed
 
 Errors
 ^^^^^^
@@ -75,7 +75,7 @@ topic never communicate:
    $ ros2 doctor -ep
    /opt/ros/rolling/lib/python3.12/site-packages/ros2doctor/api/qos_compatibility.py: 51: UserWarning: ERROR: QoS compatibility error found on topic '/scan': Best effort publisher and reliable subscription;
 
-   1/4 check(s) failed
+   1/7 check(s) failed
 
    Failed modules: middleware
 
@@ -89,7 +89,7 @@ Without ``ROS_DISTRO``, the ``platform`` and ``package`` checks fail:
    /opt/ros/rolling/lib/python3.12/site-packages/ros2doctor/api/platform.py: 39: UserWarning: ERROR: ROS_DISTRO is not set.
    /opt/ros/rolling/lib/python3.12/site-packages/ros2doctor/api/platform.py: 71: UserWarning: ERROR: Missing rosdistro info. Unable to check platform.
 
-   2/5 check(s) failed
+   2/8 check(s) failed
 
    Failed modules: platform package
 
@@ -192,7 +192,7 @@ It prints nothing more when all checks pass.
    $ ros2 doctor -ep -iw -rf
    /opt/ros/rolling/lib/python3.12/site-packages/ros2doctor/api/topic.py: 42: UserWarning: Publisher without subscriber detected on /chatter.
 
-   1/4 check(s) failed
+   1/7 check(s) failed
 
    Failed modules: topic
 

@@ -67,7 +67,19 @@ Checks
    The machine has a loopback interface (error otherwise), an interface that
    is not loopback, and an interface with multicast (warnings otherwise).
 
+``environment``
+   ``ROS_DOMAIN_ID`` and ``ROS_AUTOMATIC_DISCOVERY_RANGE`` are valid (errors
+   otherwise).
+   Warns when the discovery settings hide other nodes.
+
+``daemon``
+   Warns when the ``ros2`` daemon does not know a node that ``ros2 doctor``
+   discovers itself.
+   This happens if the daemon started with different settings.
+
 ``topic``
+   All the nodes that use a topic use the same version of the same type (error
+   otherwise).
    Warns about topics with publishers and no subscribers, or with subscribers
    and no publishers.
    ``/rosout`` and ``/parameter_events`` are ignored.
@@ -83,7 +95,7 @@ Checks
 
 The ``platform`` and ``package`` checks download the rosdistro index, so
 they need access to the internet.
-The ``topic`` and ``middleware`` checks look at the running system in the
+The ``daemon``, ``topic`` and ``middleware`` checks look at the running system in the
 current ``ROS_DOMAIN_ID``.
 
 Reports

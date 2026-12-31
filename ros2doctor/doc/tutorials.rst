@@ -17,7 +17,7 @@ In a second terminal, publish on ``/chatter`` with a best effort QoS:
 
 .. code-block:: console
 
-   $ ros2 topic pub /chatter std_msgs/msg/String "{data: Hello}" --qos-reliability best_effort
+   $ ros2 topic pub /chatter example_interfaces/msg/String "{data: Hello}" --qos-reliability best_effort
 
 The listener prints no message.
 In a third terminal, run the checks:
@@ -27,7 +27,7 @@ In a third terminal, run the checks:
    $ ros2 doctor --exclude-packages
    /opt/ros/rolling/lib/python3.12/site-packages/ros2doctor/api/qos_compatibility.py: 51: UserWarning: ERROR: QoS compatibility error found on topic '/chatter': Best effort publisher and reliable subscription;
 
-   1/4 check(s) failed
+   1/7 check(s) failed
 
    Failed modules: middleware
 
@@ -39,12 +39,12 @@ Add ``--report-failed`` to see which nodes are involved:
    $ ros2 doctor --exclude-packages --report-failed
    /opt/ros/rolling/lib/python3.12/site-packages/ros2doctor/api/qos_compatibility.py: 51: UserWarning: ERROR: QoS compatibility error found on topic '/chatter': Best effort publisher and reliable subscription;
 
-   1/4 check(s) failed
+   1/7 check(s) failed
 
    Failed modules: middleware
 
       QOS COMPATIBILITY LIST
-   topic [type]            : /chatter [std_msgs/msg/String]
+   topic [type]            : /chatter [example_interfaces/msg/String]
    publisher node          : _ros2cli_3074235
    subscriber node         : listener
    compatibility status    : ERROR: Best effort publisher and reliable subscription;
@@ -59,7 +59,7 @@ QoS, which is reliable:
 
 .. code-block:: console
 
-   $ ros2 topic pub /chatter std_msgs/msg/String "{data: Hello}"
+   $ ros2 topic pub /chatter example_interfaces/msg/String "{data: Hello}"
 
 The listener now prints the messages:
 
@@ -74,7 +74,7 @@ And the checks pass:
 
    $ ros2 doctor --exclude-packages
 
-   All 4 checks passed
+   All 7 checks passed
 
 Stop the publisher and the listener with ``Ctrl-C``.
 
@@ -238,13 +238,13 @@ Build the workspace and source it:
    $ colcon build --packages-select my_doctor_checks
    $ source install/setup.bash
 
-The new check runs with the others, so there are now five checks:
+The new check runs with the others, so there are now eight checks:
 
 .. code-block:: console
 
    $ ros2 doctor --exclude-packages
 
-   All 5 checks passed
+   All 8 checks passed
 
 Without ``ROS_DOMAIN_ID``, the check warns, and with ``--include-warnings``
 and ``--report-failed`` it fails and prints its report:
@@ -255,7 +255,7 @@ and ``--report-failed`` it fails and prints its report:
    $ ros2 doctor --exclude-packages --include-warnings --report-failed
    install/my_doctor_checks/lib/python3.12/site-packages/my_doctor_checks/domain.py: 19: UserWarning: ROS_DOMAIN_ID is not set, the default domain 0 is used.
 
-   1/5 check(s) failed
+   1/8 check(s) failed
 
    Failed modules: domain
 
