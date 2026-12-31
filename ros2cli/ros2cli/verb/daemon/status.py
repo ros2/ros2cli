@@ -12,7 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from ros2cli.node.daemon import is_daemon_running
+from ros2cli.node.daemon import check_daemon_environment
+from ros2cli.node.daemon import DaemonNode
 from ros2cli.verb.daemon import VerbExtension
 
 
@@ -20,7 +21,9 @@ class StatusVerb(VerbExtension):
     """Output the status of the daemon."""
 
     def main(self, *, args):
-        if is_daemon_running(args):
-            print('The daemon is running')
-        else:
-            print('The daemon is not running')
+        with DaemonNode(args) as node:
+            if node.connected:
+                print('The daemon is running')
+                check_daemon_environment(node)
+            else:
+                print('The daemon is not running')

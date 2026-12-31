@@ -174,16 +174,20 @@ Commands that query the graph usually accept these options:
    Enable ROS simulation time in the temporary node.
 
 Restart the daemon (``ros2 daemon stop``) if it shows stale information, for
-example after changing the network configuration or the discovery environment
-variables.
+example after changing the network configuration.
 
-If the running daemon was started with a different ``RMW_IMPLEMENTATION``,
-commands do not use it and print a warning:
+If the running daemon was started with a different ``RMW_IMPLEMENTATION``, or
+with different values of the environment variables that affect discovery, such
+as ``ROS_AUTOMATIC_DISCOVERY_RANGE``, commands do not use it and print a
+warning:
 
 .. code-block:: console
 
    $ RMW_IMPLEMENTATION=rmw_zenoh_cpp ros2 node list
    Warning: the ros2 daemon uses rmw_fastrtps_cpp, not rmw_zenoh_cpp, so it is not used. Run `ros2 daemon stop` to restart it with the current RMW implementation.
+   /talker
+   $ ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST ros2 node list
+   Warning: ROS_AUTOMATIC_DISCOVERY_RANGE changed since the ros2 daemon started, so it is not used. Run `ros2 daemon stop` to restart it with the current environment.
    /talker
 
 Environment variables

@@ -70,12 +70,45 @@ def test_enforce_no_daemon(enforce_daemon_is_running):
 
 def test_daemon_with_other_rmw(enforce_daemon_is_running, monkeypatch, capsys):
     monkeypatch.setattr(
-        'ros2cli.node.strategy.rclpy.get_rmw_implementation_identifier',
+        'ros2cli.node.daemon.rclpy.get_rmw_implementation_identifier',
         lambda: 'rmw_other_cpp')
     with NodeStrategy(args=[]) as node:
         assert node._daemon_node is None
         assert node._direct_node is not None
     assert 'rmw_other_cpp' in capsys.readouterr().err
+
+
+def test_daemon_with_other_environment(enforce_daemon_is_running, monkeypatch, capsys):
+    monkeypatch.setattr('ros2cli.node.daemon._shown_warnings', set())
+    monkeypatch.setenv('ROS_STATIC_PEERS', '192.0.2.1')
+    for _ in range(2):
+        with NodeStrategy(args=[]) as node:
+            assert node._daemon_node is None
+            assert node._direct_node is not None
+    # The warning is only shown once, and does not include the value
+    err = capsys.readouterr().err
+    assert err.count('ROS_STATIC_PEERS changed') == 1
+    assert '192.0.2.1' not in err
+
+
+def test_daemon_stops_before_environment_check(enforce_daemon_is_running, monkeypatch):
+    def refuse(self):
+        raise ConnectionRefusedError
+    monkeypatch.setattr(
+        'ros2cli.node.daemon.DaemonNode.rmw_implementation', property(refuse))
+    with NodeStrategy(args=[]) as node:
+        assert node._daemon_node is None
+        assert node._direct_node is not None
+
+
+def test_daemon_from_older_version(enforce_daemon_is_running, monkeypatch):
+    monkeypatch.setattr(
+        'ros2cli.node.daemon.DaemonNode.rmw_implementation', None)
+    monkeypatch.setattr(
+        'ros2cli.node.daemon.DaemonNode.discovery_environment', None)
+    monkeypatch.setenv('ROS_STATIC_PEERS', '192.0.2.1')
+    with NodeStrategy(args=[]) as node:
+        assert node._daemon_node is not None
 
 
 @pytest.fixture
