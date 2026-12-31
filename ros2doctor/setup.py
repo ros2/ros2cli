@@ -42,9 +42,12 @@ setup(
             'wtf = ros2doctor.command.doctor:WtfCommand',
         ],
         'ros2doctor.checks': [
+            'DaemonCheck = ros2doctor.api.daemon:DaemonCheck',
+            'EnvironmentCheck = ros2doctor.api.environment:EnvironmentCheck',
             'PlatformCheck = ros2doctor.api.platform:PlatformCheck',
             'NetworkCheck = ros2doctor.api.network:NetworkCheck',
             'TopicCheck = ros2doctor.api.topic:TopicCheck',
+            'TopicTypeCheck = ros2doctor.api.topic:TopicTypeCheck',
             'QoSCompatibilityCheck = ros2doctor.api.qos_compatibility:QoSCompatibilityCheck',
             'PackageCheck = ros2doctor.api.package:PackageCheck',
         ],

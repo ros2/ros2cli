@@ -19,6 +19,7 @@ from ros2doctor.api import DoctorReport
 from ros2doctor.api import get_topic_names
 from ros2doctor.api import Report
 from ros2doctor.api import Result
+from ros2doctor.api.format import doctor_error
 from ros2doctor.api.format import doctor_warn
 
 
@@ -49,6 +50,47 @@ class TopicCheck(DoctorCheck):
                     doctor_warn(f'Subscriber without publisher detected on {topic}.')
                     result.add_warning()
         return result
+
+
+class TopicTypeCheck(DoctorCheck):
+    """Check for topics on which nodes use different message types."""
+
+    def category(self):
+        return 'topic'
+
+    def check(self):
+        """Check the type and type hash of publishers and subscribers."""
+        result = Result()
+        with NodeStrategy(None) as node:
+            for topic, _ in node.get_topic_names_and_types():
+                nodes_by_type = {}
+                nodes_by_hash = {}
+                for info in [*node.get_publishers_info_by_topic(topic),
+                             *node.get_subscriptions_info_by_topic(topic)]:
+                    name = f"{info.node_namespace.rstrip('/')}/{info.node_name}"
+                    nodes_by_type.setdefault(info.topic_type, set()).add(name)
+                    # The version is not positive if the RMW implementation does not know the hash
+                    if info.topic_type_hash.version > 0:
+                        nodes_by_hash.setdefault(str(info.topic_type_hash), set()).add(name)
+                if len(nodes_by_type) > 1:
+                    doctor_error(
+                        f'Different types found on topic {topic}: '
+                        f'{self._format(nodes_by_type)}. '
+                        'Only publishers and subscribers with the same type can communicate.')
+                    result.add_error()
+                elif len(nodes_by_hash) > 1:
+                    doctor_error(
+                        f'Different versions of {next(iter(nodes_by_type))} found on topic '
+                        f'{topic}: {self._format(nodes_by_hash)}. '
+                        'Build all the nodes with the same version of the message.')
+                    result.add_error()
+        return result
+
+    @staticmethod
+    def _format(nodes_by_key):
+        return '; '.join(
+            f"{key} ({', '.join(sorted(nodes))})"
+            for key, nodes in sorted(nodes_by_key.items()))
 
 
 class TopicReport(DoctorReport):
