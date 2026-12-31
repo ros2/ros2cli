@@ -16,6 +16,7 @@ from importlib import metadata
 import sys
 from typing import Final
 from typing import List
+from typing import Optional
 from typing import Set
 from typing import Tuple
 from typing import Union
@@ -270,8 +271,10 @@ def print_warning_notice() -> None:
     print('='*80 + '\n')
 
 
-def get_topic_names(skip_topics: List[str] = []) -> List[str]:
+def get_topic_names(skip_topics: Optional[List[str]] = None) -> List[str]:
     """Get all topic names using rclpy API."""
+    if skip_topics is None:
+        skip_topics = []
     topics: List[str] = []
     with NodeStrategy(None) as node:
         topic_names_types = node.get_topic_names_and_types()
@@ -281,8 +284,10 @@ def get_topic_names(skip_topics: List[str] = []) -> List[str]:
     return topics
 
 
-def get_service_names(skip_services: List[str] = []) -> List[str]:
+def get_service_names(skip_services: Optional[List[str]] = None) -> List[str]:
     """Get all service names using rclpy API."""
+    if skip_services is None:
+        skip_services = []
     services: List[str] = []
     with NodeStrategy(None) as node:
         service_names_types = node.get_service_names_and_types()
