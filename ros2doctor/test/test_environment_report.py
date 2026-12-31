@@ -139,7 +139,7 @@ class TestEnvironmentReport(unittest.TestCase):
             config = os.environ['ZENOH_CONFIG_OVERRIDE']
             cls.expected_line = f'RUST_LOG=z=error, ZENOH_CONFIG_OVERRIDE={config}, '
             'ZENOH_ROUTER_CHECK_ATTEMPTS=10'
-        elif rmw_implementation == 'rmw_fastrtps_cpp':
+        elif rmw_implementation in ('rmw_fastrtps_cpp', 'rmw_fastdds_cpp'):
             cls.expected_line = 'FASTDDS_BUILTIN_TRANSPORTS=UDPv6'
         else:
             cls.expected_line = ''

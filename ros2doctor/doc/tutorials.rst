@@ -50,7 +50,7 @@ Add ``--report-failed`` to see which nodes are involved:
    compatibility status    : ERROR: Best effort publisher and reliable subscription;
 
       RMW MIDDLEWARE
-   middleware name    : rmw_fastrtps_cpp
+   middleware name    : rmw_fastdds_cpp
 
 The listener asks for reliable messages, and ``ros2 topic pub`` (the
 ``_ros2cli_...`` node) only offers best effort.

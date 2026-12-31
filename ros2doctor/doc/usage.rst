@@ -148,7 +148,7 @@ network report is shortened):
    compatibility status    : No publisher/subscriber pairs found
 
       RMW MIDDLEWARE
-   middleware name    : rmw_fastrtps_cpp
+   middleware name    : rmw_fastdds_cpp
 
       ROS 2 INFORMATION
    distribution name      : rolling

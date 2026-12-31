@@ -156,7 +156,7 @@ The daemon process shows up as:
 .. code-block:: console
 
    $ ps -eo args | grep ros2-daemon
-   /usr/bin/python3 -c from ros2cli.daemon.daemonize import main; main() --name ros2-daemon --ros-domain-id 0 --rmw-implementation rmw_fastrtps_cpp
+   /usr/bin/python3 -c from ros2cli.daemon.daemonize import main; main() --name ros2-daemon --ros-domain-id 0 --rmw-implementation rmw_fastdds_cpp
 
 Common node options
 ^^^^^^^^^^^^^^^^^^^
