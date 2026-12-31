@@ -346,6 +346,56 @@ class TestROS2PkgCLI(unittest.TestCase):
             assert root.find('depend').text == 'ros2pkg'
             assert root.find('.//build_type').text == 'cmake'
 
+    def test_create_ament_python_rejects_invalid_names(self):
+        for package, args, invalid_name in (
+            ('test-pkg', [], 'package name'),
+            ('test-pkg', ['--node-name', 'test_node'], 'package name'),
+            ('test_pkg', ['--node-name', 'test-node'], 'node name'),
+            ('test_pkg', ['--library-name', 'test-lib'], 'library name'),
+            ('my.pkg', [], 'package name'),
+            ('class', [], 'package name'),
+            ('test_pkg', ['--node-name', 'my node'], 'node name'),
+            ('test_pkg', ['--node-name', 'my.node'], 'node name'),
+            ('test_pkg', ['--node-name', 'class'], 'node name'),
+            ('test_pkg', ['--library-name', 'my lib'], 'library name'),
+            ('test_pkg', ['--library-name', 'class'], 'library name'),
+            ('test_pkg', ['--library-name', '1lib'], 'library name'),
+        ):
+            with self.subTest(package=package, args=args), tempfile.TemporaryDirectory() as tmpdir:
+                with self.launch_pkg_command(
+                    arguments=[
+                        'create', package, '--build-type', 'ament_python',
+                        *args, '--license', 'Apache-2.0',
+                        '--maintainer-name', 'Jane Doe',
+                        '--maintainer-email', 'jane@example.com',
+                    ], cwd=tmpdir
+                ) as pkg_command:
+                    assert pkg_command.wait_for_shutdown(timeout=5)
+                assert pkg_command.exit_code == 1
+                assert invalid_name in pkg_command.output
+                if '-' in package or (args and '-' in args[-1]):
+                    assert 'hyphen' in pkg_command.output
+                else:
+                    assert 'Python identifier' in pkg_command.output
+                assert not os.path.exists(os.path.join(tmpdir, package))
+
+    def test_create_ament_python_valid_names(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with self.launch_pkg_command(
+                arguments=[
+                    'create', 'test_pkg', '--build-type', 'ament_python',
+                    '--node-name', 'match', '--library-name', '_lib2',
+                    '--license', 'Apache-2.0',
+                    '--maintainer-name', 'Jane Doe',
+                    '--maintainer-email', 'jane@example.com',
+                ], cwd=tmpdir
+            ) as pkg_command:
+                assert pkg_command.wait_for_shutdown(timeout=5)
+            assert pkg_command.exit_code == launch_testing.asserts.EXIT_OK
+            source = os.path.join(tmpdir, 'test_pkg', 'test_pkg')
+            assert os.path.isfile(os.path.join(source, 'match.py'))
+            assert os.path.isfile(os.path.join(source, '_lib2', '__init__.py'))
+
     def test_create_package_ament_python_special_characters(self):
         description = 'A test package dummy description\r\non two lines ' + special_characters
         package_license = 'Apache-2.0 ' + special_characters

@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import getpass
+import keyword
 import os
 import shutil
 import subprocess
@@ -159,6 +160,20 @@ class CreateVerb(VerbExtension):
         if args.build_type == 'ament_python':
             test_dependencies = ['ament_copyright', 'ament_flake8', 'ament_mypy', 'ament_pep257',
                                  'ament_xmllint', 'python3-pytest']
+
+            # Each name is a single component of a Python import path.
+            for kind, name in (
+                ('package', args.package_name),
+                ('node', node_name),
+                ('library', library_name),
+            ):
+                if name is None:
+                    continue
+                if '-' in name:
+                    return f'Use underscores instead of hyphens in the ament_python {kind} name.'
+                if not name.isidentifier() or keyword.iskeyword(name):
+                    return (f'The ament_python {kind} name must be a valid Python identifier '
+                            'and cannot be a keyword.')
 
         if args.build_type == 'ament_python' and args.package_name == 'test':
             # If the package name is 'test', there will be a conflict between
